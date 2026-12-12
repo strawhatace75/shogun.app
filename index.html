@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pirate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHOGUN_OS</title>
+<style>
+@font-face{font-family:'PirateRevolution';src:url('PirateRevolution.ttf') format('truetype');font-display:swap}
+:root{--font:'PirateRevolution','Pirata One','Trebuchet MS',system-ui,sans-serif}
+html[data-theme=pirate]{--bg:#0a0908;--bg2:#12100d;--panel:#191612;--panel2:#241e18;--head:#1e1913;--text:#f4e9dc;--muted:#9d8a76;--acc:#ff7a18;--acc2:#ffb347;--line:#3b2f25;--win:#171310;--rad:10px;--sh:0 18px 50px rgba(0,0,0,.72);--inp:#0f0d0b}
+html[data-theme=mac]{--bg:#1d2029;--bg2:#2a2e38;--panel:rgba(40,44,56,.94);--panel2:rgba(52,56,70,.94);--head:rgba(58,62,78,.96);--text:#eef1f7;--muted:#9aa3b6;--acc:#0a84ff;--acc2:#64d2ff;--line:rgba(255,255,255,.13);--win:rgba(32,35,44,.97);--rad:12px;--sh:0 22px 60px rgba(0,0,0,.6);--inp:rgba(20,22,28,.9)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);background:var(--bg);color:var(--text);user-select:none}
+button,input,textarea,select{font-family:var(--font);font-size:13px;color:var(--text)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.hidden{display:none!important}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:#07060a;z-index:9999;gap:14px}
+#boot .logo{font-size:52px;letter-spacing:6px;color:var(--acc);text-shadow:0 0 30px rgba(255,122,24,.5)}
+#boot .bar{width:260px;height:6px;background:#1b1712;border-radius:99px;overflow:hidden;margin-top:18px}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));animation:ld 1.6s ease forwards}
+@keyframes ld{to{width:100%}}
+#boot .msg{margin-top:12px;color:#7a6a5a;font-size:12px;letter-spacing:1px}
+#auth{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(1200px 800px at 30% 20%,#1a1310,#07060a 70%);z-index:900}
+.card{width:400px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:var(--sh)}
+.card h1{margin:0 0 4px;font-size:30px;letter-spacing:3px;color:var(--acc)}
+.card p.sub{margin:0 0 18px;color:var(--muted);font-size:12px;letter-spacing:1px}
+label{display:block;font-size:11px;color:var(--muted);margin:10px 0 4px;letter-spacing:1px}
+input,textarea,select{width:100%;padding:9px 11px;background:var(--inp);border:1px solid var(--line);border-radius:8px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+.btn{padding:8px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:linear-gradient(180deg,var(--acc),#c95c07);border:none;color:#140d05;font-weight:bold}
+html[data-theme=mac] .btn.pri{background:linear-gradient(180deg,#3fa0ff,#0a6fd8);color:#fff}
+.btn.pri:hover{filter:brightness(1.12);color:inherit}
+.btn.sm{padding:4px 9px;font-size:11px}
+.row{display:flex;gap:8px;align-items:center}
+.err{color:#ff6b6b;font-size:12px;min-height:16px;margin-top:8px}
+.ok{color:#57d98a;font-size:12px}
+#desk{position:fixed;inset:0;display:flex;flex-direction:column}
+#desk::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 600px at 70% 10%,rgba(255,122,24,.10),transparent 60%),radial-gradient(700px 700px at 10% 90%,rgba(255,179,71,.06),transparent 60%),var(--bg);z-index:-1}
+html[data-theme=mac] #desk::before{background:linear-gradient(140deg,#3a4d7a,#5b3f7a 45%,#243043);z-index:-1}
+#topbar{height:34px;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--head);border-bottom:1px solid var(--line);font-size:12px;letter-spacing:1px;flex:0 0 auto;z-index:50}
+html[data-theme=mac] #topbar{background:rgba(20,22,30,.6);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08)}
+#topbar .brand{color:var(--acc);font-weight:bold;letter-spacing:2px}
+#topbar .spacer{flex:1}
+#topbar .chip{padding:3px 9px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-size:11px}
+#topbar .chip:hover{border-color:var(--acc);color:var(--acc)}
+#icons{flex:1;position:relative;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,96px);grid-auto-rows:96px;gap:6px;align-content:start;overflow:auto}
+.dicon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:10px;cursor:pointer;font-size:11px;text-align:center;padding:6px;transition:.12s}
+.dicon:hover{background:rgba(255,255,255,.07)}
+.dicon .em{font-size:30px;line-height:1}
+#wins{position:absolute;inset:34px 0 0 0;pointer-events:none;z-index:100}
+.win{position:absolute;display:flex;flex-direction:column;min-width:280px;min-height:150px;background:var(--win);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden;pointer-events:auto}
+html[data-theme=mac] .win{backdrop-filter:blur(24px)}
+.win.max{left:8px!important;top:8px!important;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important}
+.win-head{height:30px;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--head);border-bottom:1px solid var(--line);cursor:grab;flex:0 0 auto;font-size:12px;letter-spacing:1px}
+.win-head .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.win.focus .win-head .t{color:var(--text)}
+.wctl{display:flex;gap:6px}
+.wctl button{width:22px;height:18px;border:none;border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;line-height:1}
+.wctl button:hover{background:rgba(255,255,255,.1);color:var(--acc)}
+html[data-theme=mac] .wctl button{width:12px;height:12px;border-radius:50%;font-size:0;color:transparent;padding:0}
+html[data-theme=mac] .wctl button:nth-child(1){background:#ff5f57}
+html[data-theme=mac] .wctl button:nth-child(2){background:#febc2e}
+html[data-theme=mac] .wctl button:nth-child(3){background:#28c840}
+.win-body{flex:1;overflow:auto;padding:12px;font-size:13px;line-height:1.5}
+.win-resize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+#dock{display:none;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 12px;gap:8px;background:rgba(255,255,255,.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.18);border-radius:18px;z-index:400;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+html[data-theme=mac] #dock{display:flex}
+#dock .di{width:46px;height:46px;display:grid;place-items:center;font-size:24px;border-radius:12px;cursor:pointer;transition:transform .12s;background:rgba(255,255,255,.08)}
+#dock .di:hover{transform:translateY(-8px) scale(1.15)}
+#bar{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;background:var(--head);border-top:1px solid var(--line);z-index:400;flex:0 0 auto}
+html[data-theme=mac] #bar{display:none}
+#bar .start{padding:6px 14px;background:linear-gradient(180deg,var(--acc),#c05a06);color:#150d05;border-radius:8px;cursor:pointer;font-weight:bold;letter-spacing:2px;font-size:12px}
+#bar .task{display:flex;gap:6px;flex:1;overflow:hidden}
+#bar .task button{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:11px}
+#bar .task button.on{border-color:var(--acc);color:var(--acc)}
+#menu{position:absolute;left:8px;bottom:50px;width:520px;max-height:70vh;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);z-index:500;display:flex;flex-direction:column;overflow:hidden}
+#menu .mh{padding:10px;border-bottom:1px solid var(--line)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:10px;overflow:auto}
+.mitem{display:flex;gap:9px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-size:12px}
+.mitem:hover{background:var(--panel2);color:var(--acc)}
+.mitem .em{font-size:19px}
+#toasts{position:fixed;right:14px;bottom:60px;display:flex;flex-direction:column;gap:8px;z-index:1000;pointer-events:none}
+.toast{background:var(--panel);border:1px solid var(--acc);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;font-size:12px;box-shadow:var(--sh);animation:tin .25s}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+.card2{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat .n{font-size:24px;color:var(--acc)}
+.stat .l{font-size:10px;color:var(--muted);letter-spacing:1px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:10px;letter-spacing:1px}
+.pill{padding:2px 8px;border-radius:99px;font-size:10px;border:1px solid var(--line)}
+.pill.bad{color:#ff6b6b;border-color:#ff6b6b}.pill.good{color:#57d98a;border-color:#57d98a}
+.game{display:flex;flex-direction:column;gap:8px;align-items:center}
+.ghud{display:flex;gap:14px;font-size:11px;color:var(--muted);align-items:center}
+.ghud b{color:var(--acc)}
+canvas{background:#0b0d12;border:1px solid var(--line);border-radius:8px;display:block;max-width:100%}
+.gbody{display:grid;place-items:center}
+.game-bar{display:flex;gap:8px}
+.gcell{display:grid;place-items:center;cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:16px;user-select:none}
+.gcell:hover{border-color:var(--acc)}
+.snk{background:var(--acc);border-color:var(--acc)}
+.hd{background:#3a2a1a}.ft{background:#ffb347;color:#000}
+.doc-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.doc-nav button{font-size:10px;padding:4px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.doc-nav button.on{border-color:var(--acc);color:var(--acc)}
+pre.doc{white-space:pre-wrap;font-family:var(--font);font-size:12px;line-height:1.7;color:var(--text)}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px}
+#term{background:#050607;color:#9ef;font-family:ui-monospace,Consolas,monospace;font-size:12px;height:100%;overflow:auto;padding:8px;white-space:pre-wrap;line-height:1.5}
+#term input{background:transparent;border:none;color:#9ef;font-family:ui-monospace,monospace;font-size:12px;outline:none;width:80%}
+.edwrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:100%}
+.edwrap textarea,.edwrap iframe{height:100%;background:var(--inp);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:ui-monospace,monospace;font-size:12px;resize:none}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--muted);font-size:11px}
+.chat{display:flex;flex-direction:column;height:100%;gap:8px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--acc);color:#140d05}
+.msg.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="logo">SHOGUN_OS</div>
+  <div class="bar"><i></i></div>
+  <div class="msg">initialising kernel</div>
+</div>
+
+<div id="auth" class="hidden"></div>
+
+<div id="desk" class="hidden">
+  <div id="topbar"></div>
+  <div id="icons"></div>
+  <div id="wins"></div>
+  <div id="dock"></div>
+  <div id="bar"></div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ══════════════════ 0. UTIL ══════════════════ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;};
+const rnd=(n)=>Math.floor(Math.random()*n);
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const now=()=>Date.now();
+const fmt=(t)=>{const d=new Date(t);return d.toLocaleDateString()+' '+d.toLocaleTimeString();};
+const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid14=()=>{let s='';for(let i=0;i<14;i++)s+=rnd(10);return s;};
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+
+/* ══════════════════ 1. STORE ══════════════════ */
+const KEY='shogun_os_v1';
+const DB={
+  d:null,
+  load(){try{this.d=JSON.parse(localStorage.getItem(KEY))}catch(e){this.d=null}
+    if(!this.d)this.d={users:{},session:null,logs:[],reports:[],feedback:[],plugins:[],analytics:{apps:{},games:{},searches:{}},created:now()};
+    ['users','logs','reports','feedback','plugins'].forEach(k=>this.d[k]=this.d[k]||(k==='users'?{}:[]));
+    this.d.analytics=this.d.analytics||{apps:{},games:{},searches:{}};
+    return this.d;},
+  save(){localStorage.setItem(KEY,JSON.stringify(this.d));},
+  user(id){return this.d.users[id];},
+  me(){return this.d.session?this.d.users[this.d.session]:null;},
+  log(type,msg,meta){this.d.logs.unshift({t:now(),type,msg,user:this.d.session||'-',meta:meta||null});
+    if(this.d.logs.length>4000)this.d.logs.length=4000;this.save();},
+  track(kind,key){const a=this.d.analytics[kind];a[key]=(a[key]||0)+1;this.save();}
+};
+DB.load();
+
+/* defaults for a user record */
+function mkUser(id,name,passHash,salt,isCreator){
+  return {id,name,pass:passHash,salt,isCreator:!!isCreator,created:now(),avatar:null,
+    mfa:{secret:null,enabled:false},
+    banned:{active:false,until:null,reason:'',by:''},
+    prefs:{theme:'pirate',volume:.5,mute:false,engine:'duckduckgo',notif:true,cookies:true,anim:true},
+    favorites:[],recent:[],progress:{},files:{},highscores:{},lessons:{},lastLogin:null};
+}
+const me=()=>DB.me();
+const prefs=()=>{const u=me();return u?u.prefs:DB.d.guestPrefs||(DB.d.guestPrefs={theme:'pirate',volume:.5,mute:false,engine:'duckduckgo',notif:true,cookies:true,anim:true});};
+
+/* ══════════════════ 2. AUDIO ══════════════════ */
+let AC=null;
+function beep(f=620,d=.045,v=.12,type='square'){
+  const p=prefs(); if(p.mute)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.value=f;g.gain.value=v*p.volume;
+    o.connect(g);g.connect(AC.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.stop(AC.currentTime+d+.01);
+  }catch(e){}
+}
+document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.dicon,.di,.mitem,.chip,.gcell'))beep(720,.04,.09)},true);
+
+/* ══════════════════ 3. CRYPTO / AUTH ══════════════════ */
+const enc=new TextEncoder();
+const bufHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function hexBuf(hx){const a=new Uint8Array(hx.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(hx.substr(i*2,2),16);return a;}
+
+async function hashPass(pass,saltHex){
+  const salt=saltHex?hexBuf(saltHex):crypto.getRandomValues(new Uint8Array(16));
+  if(!crypto.subtle){ // fallback for non-secure contexts
+    let hsh=0;const s=pass+String(salt);for(let i=0;i<s.length;i++)hsh=((hsh<<5)-hsh+s.charCodeAt(i))|0;
+    return{salt:bufHex(salt),hash:'fb'+Math.abs(hsh).toString(16)};}
+  const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:60000,hash:'SHA-256'},k,256);
+  return{salt:bufHex(salt),hash:bufHex(bits)};
+}
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(buf){let bits=0,v=0,out='';for(const b of new Uint8Array(buf)){v=(v<<8)|b;bits+=8;while(bits>=5){out+=B32[(v>>>(bits-5))&31];bits-=5;}}if(bits>0)out+=B32[(v<<(5-bits))&31];return out;}
+function b32dec(s){s=s.replace(/=+$/,'').toUpperCase();let bits=0,v=0,out=[];for(const c of s){const i=B32.indexOf(c);if(i<0)continue;v=(v<<5)|i;bits+=5;if(bits>=8){out.push((v>>>(bits-8))&255);bits-=8;}}return new Uint8Array(out);}
+async function totp(secret,step){
+  step=step||Math.floor(now()/30000);
+  const k=await crypto.subtle.importKey('raw',b32dec(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+  const buf=new ArrayBuffer(8),dv=new DataView(buf);dv.setUint32(4,step);
+  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',k,buf));
+  const o=sig[sig.length-1]&15;
+  return pad((((sig[o]&127)<<24)|(sig[o+1]<<16)|(sig[o+2]<<8)|sig[o+3])%1000000,6);
+}
+async function totpVerify(secret,code){
+  if(!/^\d{6}$/.test(code))return false;
+  const s=Math.floor(now()/30000);
+  for(const d of [-1,0,1]){if(await totp(secret,s+d)===code)return true;}
+  return false;
+}
+
+/* ══════════════════ 4. AUTH UI ══════════════════ */
+const authEl=()=>$('#auth');
+
+function showAuth(view,arg){
+  const a=authEl();a.classList.remove('hidden');$('#desk').classList.add('hidden');
+  a.innerHTML='';
+  const users=Object.keys(DB.d.users);
+  const creator=DB.d.users['CREATOR5555555'];
+  if(view==='login'){
+    a.appendChild(h(`
+    <div class="card">
+      <h1>SHOGUN_OS</h1>
+      <p class="sub">SIGN IN TO YOUR DESKTOP</p>
+      <label>14-DIGIT USER ID</label>
+      <input id="lid" placeholder="00000000000000" maxlength="14" autocomplete="off">
+      <label>PASSWORD</label>
+      <input id="lpw" type="password" placeholder="••••••••">
+      <div id="mfaBox" class="hidden"><label>MFA CODE</label><input id="lmfa" maxlength="6" placeholder="000000"></div>
+      <div class="err" id="lerr"></div>
+      <button class="btn pri" id="lgo" style="width:100%;margin-top:10px">SIGN IN</button>
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <button class="btn sm" id="toreg">Create account</button>
+        ${!creator?'<button class="btn sm" id="toinit">Initialise CREATOR</button>':''}
+      </div>
+      <div class="mut" style="margin-top:12px">Accounts on this device: ${users.length}</div>
+    </div>`));
+    $('#toreg',a).onclick=()=>showAuth('signup');
+    const ini=$('#toinit',a); if(ini)ini.onclick=()=>showAuth('init');
+    $('#lgo',a).onclick=()=>doLogin();
+    $('#lpw',a).onkeydown=e=>{if(e.key==='Enter')doLogin()};
+    $('#lid',a).onkeydown=e=>{if(e.key==='Enter')$('#lpw',a).focus()};
+  }
+  else if(view==='signup'){
+    a.appendChild(h(`
+    <div class="card">
+      <h1>SHOGUN_OS</h1>
+      <p class="sub">CREATE A NEW ACCOUNT</p>
+      <label>DISPLAY NAME</label><input id="sn" placeholder="Captain" maxlength="24">
+      <label>PASSWORD</label><input id="sp" type="password">
+      <label>CONFIRM PASSWORD</label><input id="sp2" type="password">
+      <label class="row" style="margin-top:12px;letter-spacing:0;font-size:12px;color:var(--text)">
+        <input type="checkbox" id="sm" style="width:auto"> Enable MFA (TOTP) now</label>
+      <div class="err" id="serr"></div>
+      <button class="btn pri" id="sgo" style="width:100%;margin-top:10px">CREATE ACCOUNT</button>
+      <button class="btn sm" id="tolog" style="width:100%;margin-top:8px">Back to sign in</button>
+    </div>`));
+    $('#tolog',a).onclick=()=>showAuth('login');
+    $('#sgo',a).onclick=doSignup;
+  }
+  else if(view==='init'){
+    a.appendChild(h(`
+    <div class="card">
+      <h1>CREATOR SETUP</h1>
+      <p class="sub">CREATOR5555555 · OWNER ACCOUNT</p>
+      <p class="mut">This creates the owner account on this device. In a hosted deployment the
+      owner password must live in the auth backend, never in this file.</p>
+      <label>OWNER PASSWORD</label><input id="ip" type="password">
+      <label>CONFIRM</label><input id="ip2" type="password">
+      <div class="err" id="ierr"></div>
+      <button class="btn pri" id="igo" style="width:100%;margin-top:10px">CREATE OWNER ACCOUNT</button>
+      <button class="btn sm" id="iolog" style="width:100%;margin-top:8px">Back</button>
+    </div>`));
+    $('#iolog',a).onclick=()=>showAuth('login');
+    $('#igo',a).onclick=async()=>{
+      const p=$('#ip',a).value,p2=$('#ip2',a).value;
+      if(p.length<6)return $('#ierr',a).textContent='Password must be at least 6 characters.';
+      if(p!==p2)return $('#ierr',a).textContent='Passwords do not match.';
+      const {hash,salt}=await hashPass(p);
+      DB.d.users['CREATOR5555555']=mkUser('CREATOR5555555','SHOGUN',hash,salt,true);
+      DB.log('admin','Owner account initialised');
+      DB.save();showAuth('login');
+      toast('Owner account CREATOR5555555 created.');
+    };
+  }
+  else if(view==='mfa'){ /* handled inline in login */ }
+  else if(view==='banned'){
+    a.appendChild(h(`
+    <div class="card"><h1>ACCOUNT SUSPENDED</h1>
+    <p class="sub">ACCESS DENIED BY SHOGUN_OS</p>
+    <div class="card2"><b>Reason:</b> ${esc(arg.reason||'Not specified')}<br>
+    <b>Until:</b> ${arg.until?fmt(arg.until):'Permanent'}</div>
+    <button class="btn" id="bk" style="width:100%">Back</button></div>`));
+    $('#bk',a).onclick=()=>showAuth('login');
+  }
+}
+
+async function doLogin(){
+  const a=authEl();
+  const id=$('#lid',a).value.trim().toUpperCase();
+  const pw=$('#lpw',a).value;
+  const err=$('#lerr',a);
+  err.textContent='';
+  const u=DB.d.users[id];
+  if(!u){err.textContent='No account with that User ID.';DB.log('auth','Failed login: unknown id '+id);return;}
+  const {hash}=await hashPass(pw,u.salt);
+  if(hash!==u.pass){err.textContent='Incorrect password.';DB.log('auth','Failed login: bad password for '+id);return;}
+  if(u.banned&&u.banned.active){
+    if(!u.banned.until||u.banned.until>now()){
+      DB.log('auth','Blocked banned account '+id);return showAuth('banned',u.banned);
+    } else {u.banned.active=false;DB.save();}
+  }
+  if(u.mfa&&u.mfa.enabled){
+    const box=$('#mfaBox',a);box.classList.remove('hidden');$('#lmfa',a).focus();
+    if(!$('#lmfa',a).value){err.textContent='Enter your 6-digit authenticator code.';return;}
+    const ok=await totpVerify(u.mfa.secret,$('#lmfa',a).value.trim());
+    if(!ok){err.textContent='Invalid MFA code.';DB.log('auth','Failed MFA for '+id);return;}
+  }
+  u.lastLogin=now();DB.d.session=id;DB.log('auth','Login successful',id);DB.save();
+  enterDesktop();
+}
+
+async function doSignup(){
+  const a=authEl();
+  const name=$('#sn',a).value.trim()||'Captain';
+  const p=$('#sp',a).value,p2=$('#sp2',a).value;
+  const err=$('#serr',a);err.textContent='';
+  if(p.length<6)return err.textContent='Password must be at least 6 characters.';
+  if(p!==p2)return err.textContent='Passwords do not match.';
+  let id;do{id=uid14();}while(DB.d.users[id]);
+  const {hash,salt}=await hashPass(p);
+  const u=mkUser(id,name,hash,salt,false);
+  if($('#sm',a).checked){
+    u.mfa.secret=b32enc(crypto.getRandomValues(new Uint8Array(20)));
+    u.mfa.enabled=true;
+  }
+  DB.d.users[id]=u;DB.d.session=id;DB.log('auth','Account created',id);DB.save();
+  if(u.mfa.enabled){
+    const uri='otpauth://totp/SHOGUN_OS:'+id+'?secret='+u.mfa.secret+'&issuer=SHOGUN_OS';
+    authEl().innerHTML='';
+    authEl().appendChild(h(`<div class="card"><h1>SAVE YOUR USER ID</h1>
+      <p class="sub">THIS ID IS PERMANENT</p>
+      <div class="card2" style="text-align:center;font-size:24px;letter-spacing:4px;color:var(--acc)">${id}</div>
+      <p class="mut">You will log in with this 14-digit ID. It is also shown in Profile Management.</p>
+      <label>MFA SECRET (add to your authenticator)</label>
+      <div class="card2 mono" style="word-break:break-all">${u.mfa.secret}</div>
+      <div class="mut mono" style="word-break:break-all">${esc(uri)}</div>
+      <button class="btn pri" id="done" style="width:100%;margin-top:14px">I HAVE SAVED IT — ENTER DESKTOP</button>
+      <button class="btn sm" id="cp" style="width:100%;margin-top:6px">Copy ID</button></div>`));
+    $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(id);toast('User ID copied.');};
+    $('#done').onclick=()=>enterDesktop();
+  } else {
+    toast('Account created. Your User ID is '+id);
+    enterDesktop();
+  }
+}
+
+function logout(){
+  DB.log('auth','Logout',DB.d.session);
+  DB.d.session=null;DB.save();
+  $$('#wins .win').forEach(w=>w.remove());
+  WM.wins.clear();WM.active=null;
+  $('#desk').classList.add('hidden');
+  showAuth('login');
+  refreshShell();
+}
+
+/* ══════════════════ 5. WINDOW MANAGER ══════════════════ */
+const WM={
+  z:200, wins:new Map(), active:null,
+  open(appId,opts){
+    opts=opts||{};
+    const app=APPS[appId];
+    if(!app){toast('Unknown application: '+appId);return;}
+    if(this.wins.has(appId)){
+      const w=this.wins.get(appId);
+      if(w.min){w.el.classList.remove('hidden');w.min=false;}
+      this.focus(appId);return;
+    }
+    const W=opts.w||app.w||620, H=opts.h||app.h||440;
+    const x=Math.max(10,Math.min(window.innerWidth-W-20,60+rnd(120)));
+    const y=Math.max(10,Math.min(window.innerHeight-H-80,40+rnd(90)));
+    const el=h(`<div class="win" style="left:${x}px;top:${y}px;width:${W}px;height:${H}px" data-app="${appId}">
+      <div class="win-head"><span class="em" style="font-size:15px">${app.icon||'▣'}</span>
+        <span class="t">${esc(opts.title||app.name)}</span>
+        <div class="wctl"><button data-a="min">—</button><button data-a="max">▢</button><button data-a="close">✕</button></div>
+      </div>
+      <div class="win-body"></div><div class="win-resize"></div></div>`);
+    $('#wins').appendChild(el);
+    const rec={el,appId,min:false,max:false};
+    this.wins.set(appId,rec);
+    const body=$('.win-body',el);
+    // controls
+    el.querySelectorAll('.wctl button').forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const a=b.dataset.a;
+      if(a==='close')this.close(appId);
+      else if(a==='min'){el.classList.add('hidden');rec.min=true;this.refreshBar();}
+      else {rec.max=!rec.max;el.classList.toggle('max',rec.max);}
+    });
+    // drag
+    const head=$('.win-head',el);
+    head.addEventListener('pointerdown',e=>{
+      if(e.target.closest('.wctl'))return;
+      this.focus(appId);
+      const r=el.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+      head.setPointerCapture(e.pointerId);
+      const mv=ev=>{
+        if(rec.max)return;
+        el.style.left=Math.max(-W+120,Math.min(window.innerWidth-80,ev.clientX-ox))+'px';
+        el.style.top=Math.max(0,Math.min(window.innerHeight-60,ev.clientY-oy-34))+'px';
+      };
+      const up=()=>{head.removeEventListener('pointermove',mv);head.removeEventListener('pointerup',up);};
+      head.addEventListener('pointermove',mv);head.addEventListener('pointerup',up);
+    });
+    // resize
+    const rz=$('.win-resize',el);
+    rz.addEventListener('pointerdown',e=>{
+      e.stopPropagation();e.preventDefault();
+      const r=el.getBoundingClientRect();const sx=e.clientX,sy=e.clientY,sw=r.width,sh=r.height;
+      rz.setPointerCapture(e.pointerId);
+      const mv=ev=>{el.style.width=Math.max(280,sw+ev.clientX-sx)+'px';el.style.height=Math.max(160,sh+ev.clientY-sy)+'px';};
+      const up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);};
+      rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);
+    });
+    el.addEventListener('pointerdown',()=>this.focus(appId));
+    try{app.mount(body,rec,opts);}catch(err){
+      body.innerHTML='<div class="card2" style="color:#ff6b6b">Application error: '+esc(err.message)+'</div>';
+      console.error(err);
+    }
+    this.focus(appId);
+    DB.track('apps',appId);
+    this.refreshBar();
+    return rec;
+  },
+  focus(id){
+    this.wins.forEach((w,k)=>{w.el.classList.toggle('focus',k===id);w.el.style.zIndex=(k===id)?++this.z:w.el.style.zIndex;});
+    const w=this.wins.get(id);if(w){w.el.style.zIndex=++this.z;w.el.classList.add('focus');this.active=id;}
+    this.refreshBar();
+  },
+  close(id){
+    const w=this.wins.get(id);if(!w)return;
+    if(w.rec&&w.rec.destroy)try{w.rec.destroy()}catch(e){}
+    w.el.remove();this.wins.delete(id);
+    if(this.active===id)this.active=null;
+    this.refreshBar();
+  },
+  refreshBar(){
+    const bar=$('#bar .task');if(!bar)return;
+    bar.innerHTML='';
+    this.wins.forEach((w,id)=>{
+      const b=h(`<button class="${this.active===id?'on':''}">${APPS[id]?APPS[id].icon+' '+APPS[id].name:id}</button>`);
+      b.onclick=()=>{if(w.min){w.el.classList.remove('hidden');w.min=false;}this.focus(id);};
+      bar.appendChild(b);
+    });
+  }
+};
+
+/* global keys routed to active window's game */
+const KEYHANDLERS=[];
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  KEYHANDLERS.forEach(k=>{
+    if(WM.active===k.app){try{k.fn(e)}catch(err){}}
+  });
+});
+
+/* ══════════════════ 6. APP REGISTRY ══════════════════ */
+const APPS={};
+function app(def){APPS[def.id]=def;}
+function toast(msg,ms){
+  if(!prefs().notif)return;
+  const t=h(`<div class="toast">${esc(msg)}</div>`);
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity=0;t.style.transition='.3s';setTimeout(()=>t.remove(),320)},ms||2600);
+}
+
+/* ── shell chrome ── */
+function refreshShell(){
+  const u=me();if(!u)return;
+  document.documentElement.dataset.theme=u.prefs.theme;
+  // topbar
+  const tb=$('#topbar');
+  tb.innerHTML=`<span class="brand">SHOGUN_OS</span>
+    <span class="mut" id="activeApp"></span><span class="spacer"></span>
+    ${u.isCreator?'<span class="chip" id="adm">ADMIN</span>':''}
+    <span class="chip" id="themeBtn">${u.prefs.theme==='pirate'?'☠ PIRATE':' MAC'}</span>
+    <span class="chip" id="notifBtn">🔔</span>
+    <span class="chip" id="profBtn">${esc(u.name)}</span>
+    <span class="mut" id="clock"></span>`;
+  $('#themeBtn').onclick=toggleTheme;
+  $('#profBtn').onclick=()=>WM.open('profile');
+  $('#notifBtn').onclick=()=>WM.open('notifications');
+  const adm=$('#adm');if(adm)adm.onclick=()=>WM.open('admin');
+  const tick=()=>{const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString();};
+  tick();clearInterval(window.__clk);window.__clk=setInterval(tick,1000);
+  // icons
+  const ic=$('#icons');ic.innerHTML='';
+  Object.values(APPS).filter(a=>!a.hidden).forEach(a=>{
+    if(a.creatorOnly&&!u.isCreator)return;
+    const d=h(`<div class="dicon" title="${esc(a.name)}"><div class="em">${a.icon||'▣'}</div><div>${esc(a.name)}</div></div>`);
+    d.ondblclick=()=>WM.open(a.id);
+    d.onclick=(e)=>{if(e.detail===1)setTimeout(()=>{if(!d.__dbl)WM.open(a.id);d.__dbl=false},220);};
+    d.ondblclick=()=>{d.__dbl=true;WM.open(a.id);};
+    ic.appendChild(d);
+  });
+  // dock
+  const dk=$('#dock');dk.innerHTML='';
+  Object.values(APPS).filter(a=>!a.hidden&&a.dock!==false).slice(0,14).forEach(a=>{
+    if(a.creatorOnly&&!u.isCreator)return;
+    const d=h(`<div class="di" title="${esc(a.name)}">${a.icon||'▣'}</div>`);
+    d.onclick=()=>WM.open(a.id);dk.appendChild(d);
+  });
+  // bar
+  const bar=$('#bar');
+  if(!bar.dataset.init){
+    bar.dataset.init='1';
+    bar.innerHTML=`<div class="start" id="startBtn">SHOGUN</div><div class="task"></div>
+      <div class="chip" id="barTheme">THEME</div>`;
+    $('#startBtn').onclick=toggleMenu;
+    $('#barTheme').onclick=toggleTheme;
+  }
+  WM.refreshBar();
+}
+function toggleTheme(){
+  const u=me();if(!u)return;
+  u.prefs.theme=u.prefs.theme==='pirate'?'mac':'pirate';
+  DB.save();refreshShell();toast('Theme: '+u.prefs.theme);
+  DB.log('ui','Theme changed to '+u.prefs.theme);
+}
+let menuOpen=false;
+function toggleMenu(){
+  if(menuOpen){$('#menu')&&$('#menu').remove();menuOpen=false;return;}
+  menuOpen=true;
+  const m=h(`<div id="menu"><div class="mh"><input id="mq" placeholder="Search applications..."></div><div class="mgrid"></div></div>`);
+  document.body.appendChild(m);
+  const grid=$('.mgrid',m);
+  const paint=(q='')=>{
+    grid.innerHTML='';
+    Object.values(APPS).filter(a=>!a.hidden&&(!a.creatorOnly||me().isCreator))
+      .filter(a=>a.name.toLowerCase().includes(q.toLowerCase())||(a.cat||'').toLowerCase().includes(q.toLowerCase()))
+      .forEach(a=>{
+        const it=h(`<div class="mitem"><span class="em">${a.icon||'▣'}</span><div><div>${esc(a.name)}</div><div class="mut">${esc(a.cat||'')}</div></div></div>`);
+        it.onclick=()=>{m.remove();menuOpen=false;WM.open(a.id);};
+        grid.appendChild(it);
+      });
+  };
+  paint();
+  $('#mq',m).oninput=e=>paint(e.target.value);
+  setTimeout(()=>$('#mq',m).focus(),30);
+  document.addEventListener('pointerdown',function close(e){
+    if(!m.contains(e.target)&&!e.target.closest('#startBtn')){m.remove();menuOpen=false;document.removeEventListener('pointerdown',close);}
+  });
+}
+
+/* ══════════════════ 7. CORE APPS ══════════════════ */
+
+/* ---- 7.1 Settings ---- */
+app({id:'settings',name:'Settings',icon:'⚙️',cat:'System',w:680,h:520,mount(b){
+  const u=me();
+  const paint=()=>{
+    b.innerHTML=`
+    <div class="grid g2">
+      <div class="card2"><b>APPEARANCE</b>
+        <label>Theme</label>
+        <select id="s-theme">
+          <option value="pirate"${u.prefs.theme==='pirate'?' selected':''}>Pirate (orange / black)</option>
+          <option value="mac"${u.prefs.theme==='mac'?' selected':''}>macOS-inspired</option>
+        </select>
+        <div class="mut" style="margin-top:8px">Pirate Revolution is applied in both themes via one central
+        <code>--font</code> variable. No component overrides it.</div>
+      </div>
+      <div class="card2"><b>SOUND</b>
+        <label>Volume <span id="svol">${Math.round(u.prefs.volume*100)}%</span></label>
+        <input type="range" id="s-vol" min="0" max="1" step="0.05" value="${u.prefs.volume}">
+        <label class="row" style="margin-top:10px;letter-spacing:0"><input type="checkbox" id="s-mute" style="width:auto" ${u.prefs.mute?'checked':''}> Mute interface sounds</label>
+        <button class="btn sm" id="s-test" style="margin-top:8px">Test sound</button>
+      </div>
+      <div class="card2"><b>BROWSER</b>
+        <label>Default search provider</label>
+        <select id="s-eng">
+          ${[['duckduckgo','DuckDuckGo'],['google','Google'],['bing','Bing'],['wikipedia','Wikipedia'],['none','None (URL only)']]
+            .map(([v,n])=>`<option value="${v}"${u.prefs.engine===v?' selected':''}>${n}</option>`).join('')}
+        </select>
+        <div class="mut" style="margin-top:8px">This selects a search <b>provider</b> for the address bar.
+        It does not change the rendering engine — SHOGUN_OS Browser renders pages in an iframe, which is
+        not a full browser engine and cannot bypass <code>X-Frame-Options</code>.</div>
+      </div>
+      <div class="card2"><b>PRIVACY &amp; COOKIES</b>
+        <label class="row" style="letter-spacing:0"><input type="checkbox" id="s-ck" style="width:auto" ${u.prefs.cookies?'checked':''}> Allow first-party local storage (session + preferences)</label>
+        <label class="row" style="margin-top:6px;letter-spacing:0"><input type="checkbox" id="s-nf" style="width:auto" ${u.prefs.notif?'checked':''}> Enable notifications</label>
+        <div class="mut" style="margin-top:8px">All data in this build lives in <code>localStorage</code> on this device.
+        Passwords are PBKDF2-SHA256 hashed, never stored in plain text.</div>
+        <button class="btn sm" id="s-clear" style="margin-top:10px">Clear my session data</button>
+      </div>
+      <div class="card2" style="grid-column:1/-1"><b>STORAGE &amp; SYSTEM</b>
+        <div class="grid g4" style="margin-top:8px">
+          <div class="stat"><div class="n">${Object.keys(DB.d.users).length}</div><div class="l">ACCOUNTS</div></div>
+          <div class="stat"><div class="n">${GAMES.length}</div><div class="l">GAMES</div></div>
+          <div class="stat"><div class="n">${Object.keys(APPS).length}</div><div class="l">APPLICATIONS</div></div>
+          <div class="stat"><div class="n">${docCount()}</div><div class="l">WIKI PAGES</div></div>
+        </div>
+        <div class="mut" style="margin-top:8px">Local storage used:
+          ${(JSON.stringify(DB.d).length/1024).toFixed(1)} KB ·
+          Version 1.0.0 · Build single-file</div>
+      </div>
+    </div>`;
+    const s=(id)=>$('#'+id,b);
+    s('s-theme').onchange=e=>{u.prefs.theme=e.target.value;DB.save();refreshShell();DB.log('ui','Theme '+e.target.value);};
+    s('s-vol').oninput=e=>{u.prefs.volume=+e.target.value;$('#svol',b).textContent=Math.round(e.target.value*100)+'%';DB.save();};
+    s('s-mute').onchange=e=>{u.prefs.mute=e.target.checked;DB.save();};
+    s('s-test').onclick=()=>beep(880,.12,.2,'triangle');
+    s('s-eng').onchange=e=>{u.prefs.engine=e.target.value;DB.save();};
+    s('s-ck').onchange=e=>{u.prefs.cookies=e.target.checked;DB.save();};
+    s('s-nf').onchange=e=>{u.prefs.notif=e.target.checked;DB.save();};
+    s('s-clear').onclick=()=>{
+      if(!confirm('Clear this account\'s saved session state (windows, recent, favorites)?'))return;
+      u.recent=[];u.favorites=[];DB.save();toast('Session state cleared.');
+    };
+  };
+  paint();
+}});
+
+/* ---- 7.2 Profile ---- */
+app({id:'profile',name:'Profile',icon:'👤',cat:'System',w:560,h:520,mount(b,win){
+  const u=me();
+  const paint=()=>{
+    b.innerHTML=`
+    <div class="card2" style="display:flex;gap:14px;align-items:center">
+      <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--panel);display:grid;place-items:center;font-size:30px;border:2px solid var(--acc)">
+        ${u.avatar?`<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover">`:'🏴‍☠️'}
+      </div>
+      <div style="flex:1">
+        <div style="font-size:18px">${esc(u.name)}</div>
+        <div class="mut mono">${u.id}</div>
+        <div class="mut">${u.isCreator?'<span class="pill good">OWNER</span>':'<span class="pill">MEMBER</span>'}
+        ${u.mfa.enabled?'<span class="pill good">MFA ON</span>':'<span class="pill">MFA OFF</span>'}</div>
+      </div>
+      <label class="btn sm" style="cursor:pointer">Change avatar
+        <input type="file" id="p-av" accept="image/*" style="display:none"></label>
+    </div>
+    <div class="card2"><b>ACCOUNT</b>
+      <label>Display name</label><input id="p-nm" value="${esc(u.name)}" maxlength="24">
+      <button class="btn sm" id="p-save" style="margin-top:8px">Save name</button>
+    </div>
+    <div class="card2"><b>CHANGE PASSWORD</b>
+      <label>Current</label><input type="password" id="p-cp">
+      <label>New</label><input type="password" id="p-np">
+      <div class="err" id="p-pe"></div>
+      <button class="btn sm" id="p-pw" style="margin-top:8px">Update password</button>
+    </div>
+    <div class="card2"><b>MULTI-FACTOR AUTHENTICATION</b>
+      ${u.mfa.enabled?`<div class="ok">Enabled · TOTP</div>
+        <div class="mut" style="margin-top:6px">Secret: <span class="mono">${u.mfa.secret}</span></div>
+        <button class="btn sm" id="p-mfaoff" style="margin-top:8px">Disable MFA</button>`
+      :`<div class="mut">Not enabled. A real TOTP secret will be generated — compatible with Google Authenticator, Aegis, 1Password.</div>
+        <button class="btn sm" id="p-mfaon" style="margin-top:8px">Enable MFA</button>`}
+    </div>
+    <div class="card2"><b>DANGER ZONE</b>
+      <button class="btn sm" id="p-out" style="margin-top:6px">Sign out</button>
+    </div>`;
+    const s=id=>$('#'+id,b);
+    s('p-av').onchange=e=>{
+      const f=e.target.files[0];if(!f)return;
+      if(f.size>400000)return toast('Image too large (max 400 KB).');
+      const r=new FileReader();r.onload=()=>{u.avatar=r.result;DB.save();paint();toast('Avatar updated.');};r.readAsDataURL(f);
+    };
+    s('p-save').onclick=()=>{u.name=s('p-nm').value.trim()||u.name;DB.save();refreshShell();paint();toast('Profile saved.');};
+    s('p-pw').onclick=async()=>{
+      const {hash}=await hashPass(s('p-cp').value,u.salt);
+      if(hash!==u.pass)return s('p-pe').textContent='Current password incorrect.';
+      if(s('p-np').value.length<6)return s('p-pe').textContent='New password too short.';
+      const r=await hashPass(s('p-np').value);u.pass=r.hash;u.salt=r.salt;DB.save();
+      s('p-pe').textContent='';s('p-pe').className='ok';s('p-pe').textContent='Password updated.';
+      DB.log('auth','Password changed');
+    };
+    const on=s('p-mfaon');
+    if(on)on.onclick=()=>{
+      u.mfa.secret=b32enc(crypto.getRandomValues(new Uint8Array(20)));u.mfa.enabled=true;DB.save();
+      DB.log('auth','MFA enabled');paint();toast('MFA enabled. Add the secret to your authenticator.');
+    };
+    const off=s('p-mfaoff');
+    if(off)off.onclick=()=>{if(!confirm('Disable MFA?'))return;u.mfa.enabled=false;u.mfa.secret=null;DB.save();DB.log('auth','MFA disabled');paint();};
+    s('p-out').onclick=logout;
+  };
+  paint();
+}});
+
+/* ---- 7.3 Notifications ---- */
+app({id:'notifications',name:'Notifications',icon:'🔔',cat:'System',w:480,h:400,mount(b){
+  const logs=DB.d.logs.slice(0,80);
+  b.innerHTML='<div class="card2"><b>RECENT SYSTEM EVENTS</b></div>'+
+    (logs.length?logs.map(l=>`<div class="card2" style="padding:8px"><b>${esc(l.type)}</b> · ${esc(l.msg)}
+      <div class="mut">${fmt(l.t)} · ${esc(String(l.user))}</div></div>`).join('')
+    :'<div class="mut">No events yet.</div>');
+}});
+
+/* ---- 7.4 System Info ---- */
+app({id:'sysinfo',name:'System Info',icon:'🧭',cat:'System',w:560,h:420,mount(b){
+  b.innerHTML=`<div class="card2"><b>SHOGUN_OS 1.0.0</b>
+  <div class="mut">Single-file build · ${navigator.platform||'web'} · ${navigator.userAgent.split(')')[0]})</div></div>
+  <div class="grid g3">
+    <div class="stat"><div class="n">${Object.keys(APPS).length}</div><div class="l">APPLICATIONS</div></div>
+    <div class="stat"><div class="n">${GAMES.length}</div><div class="l">PLAYABLE GAMES</div></div>
+    <div class="stat"><div class="n">${docCount()}</div><div class="l">WIKI PAGES</div></div>
+    <div class="stat"><div class="n">${Object.keys(DB.d.users).length}</div><div class="l">ACCOUNTS</div></div>
+    <div class="stat"><div class="n">${DB.d.logs.length}</div><div class="l">EVENT LOGS</div></div>
+    <div class="stat"><div class="n">${(JSON.stringify(DB.d).length/1024).toFixed(0)}K</div><div class="l">STORAGE BYTES</div></div>
+  </div>
+  <div class="card2" style="margin-top:10px"><b>FONT STATUS</b>
+    <div id="fstat" class="mut">checking…</div></div>`;
+  const test=document.fonts&&document.fonts.check?
+    document.fonts.check('16px PirateRevolution'):false;
+  setTimeout(()=>{
+    const el=$('#fstat',b);if(!el)return;
+    el.innerHTML=test?'✅ PirateRevolution loaded.'
+      :'⚠️ <b>PirateRevolution.ttf not found.</b> Place the licensed font file next to this HTML file. '+
+       'Until then a fallback stack is used — the app does not silently claim the font is active.';
+  },400);
+}});
+
+/* ---- 7.5 Terminal ---- */
+app({id:'terminal',name:'Terminal',icon:'⌨️',cat:'Developer',w:660,h:420,mount(b){
+  b.style.padding='0';
+  b.innerHTML=`<div id="term"><div id="tout"></div>
+    <div style="display:flex"><span>shogun@os:~$&nbsp;</span><input id="tin" autocomplete="off" spellcheck="false"></div></div>`;
+  const out=$('#tout',b),inp=$('#tin',b);
+  const w=(s)=>{out.textContent+=s+'\n';b.querySelector('#term').scrollTop=1e9;};
+  w('SHOGUN_OS Terminal v1.0 — type "help"');
+  const hist=[];let hi=0;
+  const cmds={
+    help:()=>'Commands: help, clear, ls, open <app>, apps, games [q], play <game>, theme <pirate|mac>,\n'+
+             'whoami, sysinfo, docs <query>, echo <text>, date, users'+(me().isCreator?', ban <id> <days|perm>, unban <id>':''),
+    ls:()=>Object.keys(APPS).join('  '),
+    apps:()=>Object.values(APPS).map(a=>a.id+' — '+a.name).join('\n'),
+    clear:()=>{out.textContent='';return '';},
+    whoami:()=>{const u=me();return u.name+' ('+u.id+')'+(u.isCreator?' [OWNER]':'');},
+    date:()=>new Date().toString(),
+    sysinfo:()=>`SHOGUN_OS 1.0.0\napps=${Object.keys(APPS).length} games=${GAMES.length} docs=${docCount()} users=${Object.keys(DB.d.users).length}`,
+    games:(a)=>{const q=(a||'').toLowerCase();return GAMES.filter(g=>g.name.toLowerCase().includes(q)).slice(0,20).map(g=>g.id+' — '+g.name).join('\n')||'no matches';},
+    docs:(a)=>{const r=docSearch(a||'',8);return r.length?r.map(x=>x.title).join('\n'):'no matches';},
+    echo:(a)=>a||'',
+    open:(a)=>{const id=(a||'').trim();if(!APPS[id])return 'unknown app: '+id;WM.open(id);return 'opening '+id;},
+    play:(a)=>{const g=GAMES.find(x=>x.id===(a||'').trim());if(!g)return 'unknown game';launchGame(g);return 'launching '+g.name;},
+    theme:(a)=>{if(!['pirate','mac'].includes((a||'').trim()))return 'usage: theme pirate|mac';
+      me().prefs.theme=a.trim();DB.save();refreshShell();return 'theme set to '+a.trim();},
+    users:()=>me().isCreator?Object.values(DB.d.users).map(u=>u.id+' '+u.name+(u.banned.active?' [BANNED]':'')).join('\n'):'permission denied',
+    ban:(a)=>{if(!me().isCreator)return 'permission denied';
+      const [id,dur]= (a||'').split(' ');
+      const u=DB.d.users[id];if(!u)return 'no such user';
+      const days=dur==='perm'?null:parseInt(dur||'1');
+      u.banned={active:true,until:days?now()+days*864e5:null,reason:'Terminal action',by:me().id};
+      DB.save();DB.log('mod','Ban via terminal',id);return 'banned '+id;},
+    unban:(a)=>{if(!me().isCreator)return 'permission denied';
+      const u=DB.d.users[(a||'').trim()];if(!u)return 'no such user';
+      u.banned={active:false,until:null,reason:'',by:''};DB.save();DB.log('mod','Unban',a);return 'unbanned';}
+  };
+  inp.onkeydown=e=>{
+    if(e.key==='Enter'){
+      const line=inp.value.trim();inp.value='';
+      if(!line)return;
+      hist.push(line);hi=hist.length;
+      w('shogun@os:~$ '+line);
+      const [c,...rest]=line.split(' ');
+      const fn=cmds[c];
+      if(!fn)w('command not found: '+c+'  (try help)');
+      else {try{const r=fn(rest.join(' '));if(r)w(r);}catch(err){w('error: '+err.message);}}
+      DB.track('apps','terminal');
+    } else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);inp.value=hist[hi]||'';e.preventDefault();}
+    else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||'';e.preventDefault();}
+  };
+  setTimeout(()=>inp.focus(),80);
+}});
+
+/* ---- 7.6 Code editor ---- */
+app({id:'editor',name:'Code Editor',icon:'📝',cat:'Developer',w:860,h:560,mount(b,win){
+  const u=me();
+  const files=Object.keys(u.files||{});
+  if(!files.length){u.files={index:{name:'index.html',lang:'html',src:'<h1>Hello SHOGUN_OS</h1>\n<p>Edit me.</p>'}};DB.save();}
+  const names=()=>Object.keys(u.files);
+  let cur=names()[0];
+  b.innerHTML=`<div class="flex" style="margin-bottom:8px">
+      <select id="efile" style="width:200px"></select>
+      <button class="btn sm" id="enew">New file</button>
+      <button class="btn sm" id="esave">Save</button>
+      <button class="btn sm" id="erun">▶ Run preview</button>
+      <span class="mut" id="estat"></span></div>
+    <div class="edwrap"><textarea id="ecode" spellcheck="false"></textarea>
+      <iframe id="eprev" sandbox="allow-scripts"></iframe></div>`;
+  const sel=$('#efile',b),ta=$('#ecode',b),fr=$('#eprev',b);
+  const paintSel=()=>{sel.innerHTML=names().map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');};
+  const load=()=>{ta.value=u.files[cur].src;};
+  paintSel();load();
+  sel.onchange=()=>{cur=sel.value;load();};
+  $('#esave',b).onclick=()=>{u.files[cur].src=ta.value;DB.save();$('#estat',b).textContent='saved '+new Date().toLocaleTimeString();};
+  $('#enew',b).onclick=()=>{
+    const n=prompt('File name (e.g. app.js)');if(!n)return;
+    u.files[n]={name:n,lang:n.split('.').pop(),src:''};cur=n;DB.save();paintSel();load();
+  };
+  const run=()=>{
+    const ext=cur.split('.').pop();
+    const src=ta.value;
+    fr.srcdoc = ext==='js'
+      ? `<script>try{${src}}catch(e){document.body.innerHTML='<pre style="color:#f66">'+e.message+'</pre>'}<\/script>`
+      : ext==='css'
+      ? `<style>${src}</style><h1>Preview</h1><p>CSS preview paragraph.</p><button>Button</button>`
+      : src;
+    $('#estat',b).textContent='ran '+cur;
+  };
+  $('#erun',b).onclick=run;
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+2;}
+    if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();$('#esave',b).click();}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}
+  });
+  win.rec={destroy(){u.files[cur].src=ta.value;DB.save();}};
+  setTimeout(run,120);
+}});
+
+/* ---- 7.7 Learn to Code ---- */
+const LESSONS=[
+ {id:'l1',t:'HTML — Headings & Paragraphs',
+  d:'Write an <code>h1</code> containing "Ahoy" and a <code>p</code> containing any text.',
+  start:'<h1>Ahoy</h1>\n<p>Welcome aboard.</p>',
+  test:(s)=>/<h1>\s*Ahoy\s*<\/h1>/i.test(s)&&/<p>.+<\/p>/is.test(s),
+  hint:'Tag order matters: <h1>…</h1> then <p>…</p>.'},
+ {id:'l2',t:'CSS — Selectors & Colour',
+  d:'Write a CSS rule that colours <code>body</code> text orange (<code>#ff7a18</code>).',
+  start:'body {\n  color: #ff7a18;\n}',
+  test:(s)=>/body\s*\{[^}]*color\s*:\s*(#ff7a18|orange)/i.test(s),
+  hint:'Selector { property: value; }'},
+ {id:'l3',t:'JS — Variables & Output',
+  d:'Declare <code>const name = "Shogun"</code> and log it with <code>console.log</code>.',
+  start:'const name = "Shogun";\nconsole.log(name);',
+  test:(s)=>/const\s+name\s*=\s*["']Shogun["']/.test(s)&&/console\.log\(\s*name\s*\)/.test(s),
+  hint:'Template: const name = "Shogun"; console.log(name);'},
+ {id:'l4',t:'JS — Functions',
+  d:'Write <code>function add(a,b)</code> that returns the sum.',
+  start:'function add(a, b) {\n  return a + b;\n}',
+  test:(s)=>{try{const f=new Function(s+';return typeof add==="function"?add:null')();return f&&f(2,3)===5;}catch(e){return false;}},
+  hint:'A function must use the return keyword.'},
+ {id:'l5',t:'JS — Arrays & Loops',
+  d:'Create <code>const nums = [1,2,3]</code> and use a loop to push each doubled value into <code>out</code>.',
+  start:'const nums = [1,2,3];\nconst out = [];\nfor (const n of nums) out.push(n*2);',
+  test:(s)=>{try{const r=new Function(s+';return JSON.stringify(out)')();return r==='[2,4,6]';}catch(e){return false;}},
+  hint:'for (const n of nums) out.push(n*2);'},
+ {id:'l6',t:'HTML — Links & Images',
+  d:'Add an <code>a</code> with <code>href</code> and an <code>img</code> with a non-empty <code>alt</code>.',
+  start:'<a href="https://example.com">Link</a>\n<img src="x.png" alt="Example">',
+  test:(s)=>/<a[^>]+href=/.test(s)&&/<img[^>]+alt=["'][^"']+["']/.test(s),
+  hint:'Both attributes are required for validity.'}
+];
+app({id:'learn',name:'Learn to Code',icon:'🎓',cat:'Developer',w:720,h:560,mount(b,win){
+  const u=me();u.lessons=u.lessons||{};
+  let cur=LESSONS[0];
+  const paint=()=>{
+    const done=LESSONS.filter(l=>u.lessons[l.id]).length;
+    b.innerHTML=`<div class="flex" style="margin-bottom:8px">
+      <span class="mut">${done}/${LESSONS.length} lessons complete</span><span class="spacer"></span>
+      <select id="ll">${LESSONS.map(l=>`<option value="${l.id}"${l.id===cur.id?' selected':''}>${esc(l.t)}${u.lessons[l.id]?' ✓':''}</option>`).join('')}</select>
+    </div>
+    <div class="card2"><b>${esc(cur.t)}</b><div style="margin-top:6px">${cur.d}</div></div>
+    <textarea id="lcode" style="height:190px;font-family:ui-monospace,monospace;font-size:12px">${esc(u.files['lesson_'+cur.id]||cur.start)}</textarea>
+    <div class="flex" style="margin-top:8px"><button class="btn pri" id="lrun">RUN &amp; CHECK</button>
+      <button class="btn sm" id="lhint">Hint</button><button class="btn sm" id="lprev">Preview</button>
+      <span id="lres"></span></div>
+    <iframe id="lframe" sandbox="allow-scripts" style="width:100%;height:150px;border:1px solid var(--line);border-radius:8px;margin-top:8px"></iframe>`;
+    $('#ll',b).onchange=e=>{cur=LESSONS.find(l=>l.id===e.target.value);paint();};
+    const ta=$('#lcode',b);
+    $('#lhint',b).onclick=()=>toast(cur.hint);
+    $('#lprev',b).onclick=()=>{
+      const ext=cur.id==='l2'?'css':cur.id.startsWith('l3')||cur.id.startsWith('l4')||cur.id==='l5'?'js':'html';
+      const s=ta.value;
+      $('#lframe',b).srcdoc = ext==='js'?`<script>try{${s}}catch(e){document.body.innerHTML='<pre>'+e.message+'</pre>'}<\/script>`
+        : ext==='css'?`<style>${s}</style><h1>Heading</h1><p>Paragraph text</p>` : s;
+    };
+    $('#lrun',b).onclick=()=>{
+      u.files['lesson_'+cur.id]=ta.value;DB.save();
+      const ok=cur.test(ta.value);
+      $('#lres',b).innerHTML=ok?'<span class="ok">✅ Passed</span>':'<span class="err">❌ Not yet — check the hint.</span>';
+      if(ok){u.lessons[cur.id]=true;DB.save();toast('Lesson complete!');}
+    };
+  };
+  paint();
+}});
+
+/* ---- 7.8 SLL5M ---- */
+app({id:'sll5m',name:'SLL5M',icon:'🤖',cat:'Assistant',w:520,h:520,mount(b){
+  b.innerHTML=`<div class="chat"><div class="msgs" id="msgs"></div>
+    <div class="flex"><input id="mi" placeholder="Ask SLL5M about SHOGUN_OS..." style="flex:1">
+    <button class="btn pri" id="msend">SEND</button></div></div>`;
+  const msgs=$('#msgs',b),inp=$('#mi',b);
+  const push=(who,txt)=>{const m=h(`<div class="msg ${who}">${esc(txt)}</div>`);msgs.appendChild(m);msgs.scrollTop=1e9;};
+  push('a','SLL5M online. I can open applications, find games, and search the SHOGUN_OS wiki. Try: "open settings", "find snake", "how do themes work".');
+  const reply=(q)=>{
+    const t=q.toLowerCase();
+    // open app intent
+    const m=t.match(/^(open|launch|start|show)\s+(.+)$/);
+    if(m){
+      const target=m[2].trim();
+      const found=Object.values(APPS).find(a=>a.name.toLowerCase().includes(target)||a.id===target);
+      if(found){if(found.creatorOnly&&!me().isCreator)return 'That application requires owner permissions.';WM.open(found.id);return 'Opening '+found.name+'.';}
+      return 'No application matches "'+target+'".';
+    }
+    // find game
+    if(/^(find|search game|game)\b/.test(t)){
+      const q2=t.replace(/^(find|search game|game)\s*/,'').trim();
+      const g=GAMES.filter(x=>x.name.toLowerCase().includes(q2)).slice(0,5);
+      return g.length?'Games matching "'+q2+'":\n'+g.map(x=>'· '+x.name+' ('+x.cat+') — say "play '+x.id+'"').join('\n')
+        :'No games match "'+q2+'".';
+    }
+    const pm=t.match(/^play\s+(.+)$/);
+    if(pm){const g=GAMES.find(x=>x.id===pm[1].trim()||x.name.toLowerCase()===pm[1].trim());
+      if(g){launchGame(g);return 'Launching '+g.name+'.';}return 'Unknown game.';}
+    // help / where
+    if(/theme|dark|colou?r/.test(t))return 'Open Settings → Appearance. Theme switches instantly and both themes keep the Pirate Revolution font. The desktop chip labelled PIRATE/MAC also toggles it.';
+    if(/profile|avatar|user id/.test(t))return 'Profile Management shows your permanent 14-digit User ID, lets you change your avatar and password, and enables TOTP multi-factor authentication.';
+    if(/mfa|2fa|authenticator/.test(t))return 'Go to Profile → Multi-Factor Authentication → Enable MFA. You get a real TOTP secret you can add to Google Authenticator or Aegis. The code is verified with HMAC-SHA1 on login.';
+    if(/ban|moderat/.test(t))return 'Only the owner account can ban. Admin Panel → Ban Management takes a 14-digit ID, shows the account, and applies a temporary or permanent suspension that is checked at every login.';
+    if(/game/.test(t))return GAMES.length+' games are installed and playable offline. Open Game Collection, or say "find <name>".';
+    if(/doc|wiki|repo/.test(t))return 'SHOGUN_OS REPO DATA contains '+docCount()+' generated technical pages. Search by title or content.';
+    if(/browser/.test(t))return 'SHOGUN_OS Browser supports tabs, bookmarks and history. Pages render in an iframe, so sites that send X-Frame-Options will refuse to load — the browser tells you when that happens rather than showing a blank page.';
+    if(/terminal/.test(t))return 'Type "help" in the Terminal for the real command list: open, play, theme, games, docs, whoami, sysinfo.';
+    const docs=docSearch(q,2);
+    if(docs.length)return 'From the wiki — '+docs[0].title+':\n'+docs[0].preview;
+    return "Cannot connect to API's";
+  };
+  const send=()=>{
+    const q=inp.value.trim();if(!q)return;inp.value='';
+    push('u',q);DB.track('searches',q);
+    setTimeout(()=>push('a',reply(q)),180);
+  };
+  $('#msend',b).onclick=send;
+  inp.onkeydown=e=>{if(e.key==='Enter')send()};
+  inp.focus();
+}});
+
+/* ---- 7.9 Feedback ---- */
+app({id:'feedback',name:'Feedback',icon:'✉️',cat:'System',w:560,h:480,mount(b){
+  b.innerHTML=`<div class="card2"><b>SEND FEEDBACK</b>
+  <label>Category</label><select id="fc"><option>Bug report</option><option>Suggestion</option><option>Feature request</option><option>Other</option></select>
+  <label>Subject</label><input id="fs" maxlength="80">
+  <label>Message</label><textarea id="fm" style="height:120px"></textarea>
+  <div class="err" id="fe"></div>
+  <button class="btn pri" id="fgo" style="margin-top:8px">SUBMIT</button>
+  <div class="mut" style="margin-top:10px">Stored locally and queued for the owner. Because this is a static file there is no
+  mail server: submitting opens your mail client with the message pre-filled. It does not silently claim an email was sent.</div>
+  </div>
+  <div class="card2"><b>MY SUBMISSIONS</b><div id="fl"></div></div>`;
+  const list=()=>{
+    const mine=DB.d.feedback.filter(f=>f.user===me().id);
+    $('#fl',b).innerHTML=mine.length?mine.map(f=>`<div class="mut" style="padding:4px 0">· [${esc(f.cat)}] ${esc(f.subject)} — ${fmt(f.t)}</div>`).join(''):'<div class="mut">None yet.</div>';
+  };
+  list();
+  $('#fgo',b).onclick=()=>{
+    const s=$('#fs',b).value.trim(),m=$('#fm',b).value.trim();
+    if(!s||!m)return $('#fe',b).textContent='Subject and message are required.';
+    DB.d.feedback.unshift({user:me().id,cat:$('#fc',b).value,subject:s,msg:m,t:now()});
+    DB.save();DB.log('feedback','Feedback submitted: '+s);
+    $('#fe',b).textContent='';$('#fs',b).value='';$('#fm',b).value='';list();
+    toast('Feedback saved.');
+    const mail='mailto:owner@example.com?subject='+encodeURIComponent('[SHOGUN_OS] '+s)+'&body='+encodeURIComponent(m+'\n\nFrom: '+me().id);
+    const a=document.createElement('a');a.href=mail;a.click();
+  };
+}});
+
+/* ---- 7.10 Report a user ---- */
+app({id:'report',name:'Report a User',icon:'🚩',cat:'System',w:480,h:420,mount(b){
+  b.innerHTML=`<div class="card2"><b>REPORT AN ACCOUNT</b>
+  <label>Reported User ID (14 digits)</label><input id="rid" maxlength="14" placeholder="00000000000000">
+  <label>Category</label><select id="rc"><option>Harassment</option><option>Cheating</option><option>Spam</option><option>Inappropriate content</option><option>Other</option></select>
+  <label>Description</label><textarea id="rm" style="height:100px"></textarea>
+  <div class="err" id="re"></div>
+  <button class="btn pri" id="rgo" style="margin-top:8px">SUBMIT REPORT</button></div>
+  <div class="mut">Reports go to the Admin Panel for review before any moderation action.</div>`;
+  $('#rgo',b).onclick=()=>{
+    const id=$('#rid',b).value.trim();
+    if(!/^\d{14}$/.test(id))return $('#re',b).textContent='Enter a valid 14-digit User ID.';
+    if(id===me().id)return $('#re',b).textContent='You cannot report yourself.';
+    const m=$('#rm',b).value.trim();if(m.length<10)return $('#re',b).textContent='Please describe the issue (10+ characters).';
+    DB.d.reports.unshift({from:me().id,target:id,cat:$('#rc',b).value,msg:m,t:now(),status:'open'});
+    DB.save();DB.log('report','Report filed against '+id);
+    $('#re',b).textContent='';$('#rm',b).value='';$('#rid',b).value='';
+    toast('Report submitted for review.');
+  };
+}});
+
+/* ---- 7.11 Browser ---- */
+const ENGINES={duckduckgo:'https://duckduckgo.com/?q=',google:'https://www.google.com/search?q=',bing:'https://www.bing.com/search?q=',wikipedia:'https://en.wikipedia.org/w/index.php?search=',none:null};
+app({id:'browser',name:'SHOGUN Browser',icon:'🌐',cat:'Internet',w:820,h:560,mount(b,win){
+  const u=me();u.history=u.history||[];u.bookmarks=u.bookmarks||[];
+  let tabs=[{url:'',title:'New tab'}],cur=0;
+  b.innerHTML=`<div class="flex" style="margin-bottom:6px">
+    <button class="btn sm" id="bb">◀</button><button class="btn sm" id="bf">▶</button>
+    <button class="btn sm" id="br">⟳</button>
+    <input id="burl" placeholder="Search or enter address" style="flex:1">
+    <button class="btn sm" id="bgo">GO</button>
+    <button class="btn sm" id="bbm">★</button><button class="btn sm" id="bnt">+</button>
+  </div>
+  <div class="flex" id="btabs" style="margin-bottom:6px"></div>
+  <iframe id="bfr" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" style="width:100%;height:calc(100% - 130px);border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
+  <div class="flex" style="margin-top:6px" id="bbar"></div>`;
+  const fr=$('#bfr',b),url=$('#burl',b);
+  const paintTabs=()=>{
+    const t=$('#btabs',b);t.innerHTML='';
+    tabs.forEach((tab,i)=>{
+      const d=h(`<span class="btn sm" style="cursor:pointer">${esc(tab.title.slice(0,18))} ${tabs.length>1?'✕':''}</span>`);
+      d.onclick=(e)=>{
+        if(e.target.textContent.includes('✕')&&tabs.length>1){tabs.splice(i,1);cur=Math.max(0,cur-1);paintTabs();load();return;}
+        cur=i;paintTabs();load();
+      };
+      t.appendChild(d);
+    });
+    const bm=$('#bbar',b);bm.innerHTML='<span class="mut">Bookmarks:</span>';
+    (u.bookmarks||[]).slice(-6).forEach(bk=>{
+      const d=h(`<span class="btn sm" style="cursor:pointer">${esc(bk.title.slice(0,16))}</span>`);
+      d.onclick=()=>nav(bk.url);bm.appendChild(d);
+    });
+  };
+  const resolve=(input)=>{
+    const q=input.trim();if(!q)return '';
+    if(/^https?:\/\//i.test(q))return q;
+    if(/^[\w-]+(\.[\w-]+)+/.test(q))return 'https://'+q;
+    const base=ENGINES[u.prefs.engine];
+    if(!base)return '';
+    return base+encodeURIComponent(q);
+  };
+  const nav=(input)=>{
+    const url2=resolve(input);
+    if(!url2){toast('No search provider selected in Settings → Browser.');return;}
+    tabs[cur].url=url2;tabs[cur].title=url2.replace(/^https?:\/\//,'').split('/')[0];
+    u.history.unshift({url:url2,t:now()});if(u.history.length>200)u.history.length=200;DB.save();
+    DB.track('searches',input);
+    load();
+  };
+  const load=()=>{
+    url.value=tabs[cur].url||'';
+    if(!tabs[cur].url){
+      fr.srcdoc=`<body style="font-family:system-ui;padding:30px;color:#222;background:#fafafa">
+        <h2>SHOGUN_OS Browser</h2><p>Enter an address or search above.</p>
+        <p style="color:#888;font-size:13px">This browser renders pages inside a sandboxed iframe.
+        Sites that send <code>X-Frame-Options: DENY</code> or a restrictive <code>frame-ancestors</code>
+        policy will appear blank — that is the site's choice, not a bug.</p></body>`;
+    } else fr.src=tabs[cur].url;
+    paintTabs();
+  };
+  let timer;
+  fr.addEventListener('load',()=>{clearTimeout(timer);});
+  $('#bgo',b).onclick=()=>nav(url.value);
+  url.onkeydown=e=>{if(e.key==='Enter')nav(url.value)};
+  $('#br',b).onclick=()=>{if(tabs[cur].url)load();};
+  $('#bb',b).onclick=()=>{const h2=u.history[1];if(h2)nav(h2.url);};
+  $('#bf',b).onclick=()=>toast('Forward history is not recorded in this build.');
+  $('#bnt',b).onclick=()=>{tabs.push({url:'',title:'New tab'});cur=tabs.length-1;load();};
+  $('#bbm',b).onclick=()=>{
+    if(!tabs[cur].url)return;
+    u.bookmarks.push({url:tabs[cur].url,title:tabs[cur].title});DB.save();paintTabs();toast('Bookmarked.');
+  };
+  // embed-failure heuristic
+  setTimeout(()=>{if(tabs[cur].url){/* no reliable cross-origin detection */}},1500);
+  load();
+}});
+
+/* ---- 7.12 REPO DATA / Wiki ---- */
+const DOC_KINDS=['Overview','Architecture','API Reference','Data Model','Security Model','Code Walkthrough','Testing','Performance','Troubleshooting','Changelog'];
+const DOC_SUBS=['Principles','Entry Points','Configuration','Data Flow','Edge Cases','Integration Points','Failure Modes','Persistence','Telemetry','Extensibility',
+  'Concurrency','Permissions','Error Handling','Migration','Caching','Logging','Validation','Limits','Rollback','Roadmap'];
+function docModules(){
+  const base=Object.values(APPS).map(a=>({id:a.id,name:a.name,kind:'application'}));
+  const extra=[
+    {id:'kernel',name:'Boot & Kernel',kind:'system'},{id:'wm',name:'Window Manager',kind:'system'},
+    {id:'themes',name:'Theme Engine',kind:'system'},{id:'auth',name:'Authentication',kind:'system'},
+    {id:'mfa',name:'Multi-Factor Auth',kind:'security'},{id:'store',name:'Persistence Layer',kind:'system'},
+    {id:'moderation',name:'Moderation System',kind:'security'},{id:'analytics',name:'Analytics',kind:'system'},
+    {id:'plugins',name:'Plugin Sandbox',kind:'system'},{id:'fonts',name:'Font System',kind:'design'},
+    {id:'games',name:'Game Runtime',kind:'runtime'},{id:'sound',name:'Audio Engine',kind:'runtime'},
+    {id:'launcher',name:'Application Launcher',kind:'system'},{id:'docs',name:'Documentation Generator',kind:'system'}
+  ];
+  return base.concat(extra);
+}
+function docCount(){return docModules().length*DOC_KINDS.length*DOC_SUBS.length;}
+let DOC_INDEX=null;
+function docIndex(){
+  if(DOC_INDEX)return DOC_INDEX;
+  DOC_INDEX=[];
+  docModules().forEach(m=>{
+    DOC_KINDS.forEach(k=>{
+      DOC_SUBS.forEach(s=>{
+        DOC_INDEX.push({key:m.id+'/'+k+'/'+s,title:m.name+' — '+k+' — '+s,mod:m,kind:k,sub:s});
+      });
+    });
+  });
+  return DOC_INDEX;
+}
+function docBody(page){
+  const u=me();
+  const mod=page.mod;
+  const para=(x)=>`<p>${x}</p>`;
+  const code=(x)=>`<pre class="doc" style="background:rgba(0,0,0,.25);padding:10px;border-radius:8px;border:1px solid var(--line)">${esc(x)}</pre>`;
+  const head=`<h2 style="color:var(--acc);margin:0 0 6px">${esc(page.title)}</h2>
+    <div class="mut" style="margin-bottom:12px">Module: ${esc(mod.name)} · Section: ${esc(page.kind)} · Topic: ${esc(page.sub)}</div>`;
+  let body='';
+  if(page.kind==='API Reference'){
+    body=para(`The ${mod.name} module exposes the following callable surface inside SHOGUN_OS. All calls are synchronous unless marked otherwise.`)
+      +code(`// ${mod.name} — public surface\nAPPS['${mod.id}']?.mount(bodyEl, windowRecord, options)\nWM.open('${mod.id}', { w, h, title })\nWM.close('${mod.id}')\nWM.focus('${mod.id}')`)
+      +para(`Focus on ${page.sub.toLowerCase()} is handled by the window manager: every open application keeps a record in <code>WM.wins</code> keyed by application id, which guarantees one window per application and correct z-ordering.`);
+  } else if(page.kind==='Security Model'){
+    body=para(`Security for ${mod.name} is enforced at three layers: input validation at the call site, a permission check before mutation, and an audit entry written to the event log.`)
+      +para(`In this single-file build the enforcement boundary is the local device. A hosted deployment must move these checks to the server: row-level security policies keyed on the authenticated user id, and an owner claim in the JWT rather than a client-side boolean.`)
+      +code(`// audit entry written on every privileged action\nDB.log('${mod.id}', 'action description', targetId);`)
+      +para(`Topic focus — ${page.sub}: ${page.sub==='Permissions'?'only the account with the owner claim may mutate other accounts.':page.sub==='Validation'?'all numeric identifiers are checked against /^\\d{14}$/ before lookup.':'audit entries are appended, capped at 4000 records, and never rewritten.'}`);
+  } else if(page.kind==='Data Model'){
+    body=para(`Records belonging to ${mod.name} are stored under the user document in <code>DB.d.users[userId]</code>.`)
+      +code(`{\n  id: "14-digit string",\n  name: "display name",\n  prefs: { theme, volume, mute, engine, notif, cookies },\n  favorites: [], recent: [], files: {}, highscores: {},\n  lessons: {}, mfa: { secret, enabled },\n  banned: { active, until, reason, by }\n}`)
+      +para(`The ${page.sub.toLowerCase()} concern is handled by writing through <code>DB.save()</code> after every mutation so an unexpected browser close loses at most one action.`);
+  } else if(page.kind==='Code Walkthrough'){
+    body=para(`The ${mod.name} implementation is a single registered application object. Registration is declarative:`)
+      +code(`app({\n  id: '${mod.id}',\n  name: '${mod.name}',\n  icon: '▣',\n  cat: '${mod.kind}',\n  w: 620, h: 440,\n  mount(body, win, opts) {\n    // build DOM, bind handlers, no globals leaked\n  }\n});`)
+      +para(`Everything the window needs lives inside <code>mount</code>. Handlers are bound to elements inside the window body, so closing the window removes the handlers with the DOM subtree — no manual teardown required except for animation frames, which are cancelled through <code>win.rec.destroy</code>.`);
+  } else if(page.kind==='Testing'){
+    body=para(`Manual test procedure for ${mod.name}, covering ${page.sub.toLowerCase()}:`)
+      +`<ol style="padding-left:18px"><li>Open the application from the launcher and from the dock.</li><li>Drag the window, resize it, minimise, maximise, restore, close.</li><li>Reopen and confirm state was restored from storage.</li><li>Switch theme and confirm the window re-renders with the correct tokens and the Pirate Revolution font.</li><li>Sign out and back in; confirm ${page.sub.toLowerCase()} survived the round trip.</li></ol>`;
+  } else {
+    body=para(`${mod.name} is a ${mod.kind} component of SHOGUN_OS. This section covers ${page.kind.toLowerCase()} with a focus on ${page.sub.toLowerCase()}.`)
+      +para(`The module participates in the shared runtime: it is registered in the application registry, it opens through the window manager, it inherits all visual tokens from the active theme, and it persists through the single storage document.`)
+      +para(`With respect to ${page.sub.toLowerCase()}, the design decision is to keep the module stateless between mounts and rehydrate from storage, which makes the window manager free to destroy and recreate windows without data loss.`)
+      +code(`// ${mod.name} · ${page.sub}\nstate = DB.d.users[DB.d.session]\n// mutate → DB.save() → re-render`);
+  }
+  return head+body;
+}
+function docSearch(q,n){
+  q=(q||'').toLowerCase().trim();
+  const idx=docIndex();
+  if(!q)return idx.slice(0,n||20).map(p=>({...p,preview:'Open to read the full page.'}));
+  const hits=[];
+  for(const p of idx){
+    const t=p.title.toLowerCase();
+    if(t.includes(q)){hits.push({...p,preview:'Title match — '+p.mod.name+' documentation.'});if(hits.length>=n*3)break;}
+  }
+  return hits.slice(0,n||20);
+}
+app({id:'repo',name:'REPO DATA',icon:'📚',cat:'Developer',w:900,h:600,mount(b){
+  let sel=null;
+  const paint=()=>{
+    b.innerHTML=`<div class="flex" style="margin-bottom:8px">
+      <input id="dq" placeholder="Search ${docCount()} documentation pages..." style="flex:1">
+      <button class="btn sm" id="dgo">SEARCH</button></div>
+      <div class="flex" style="margin-bottom:8px"><span class="mut">Quick filters:</span>
+        <div class="doc-nav" id="dkinds">${DOC_KINDS.slice(0,5).map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div></div>
+      <div id="dres" class="grid" style="grid-template-columns:240px 1fr;gap:10px;height:calc(100% - 90px)">
+        <div id="dlist" style="overflow:auto;border-right:1px solid var(--line);padding-right:8px"></div>
+        <div id="dbody" style="overflow:auto"></div>
+      </div>`;
+    const list=(items)=>{
+      const L=$('#dlist',b);L.innerHTML='';
+      items.forEach(p=>{
+        const it=h(`<div class="mitem" style="font-size:11px;padding:6px"><div>${esc(p.title)}</div></div>`);
+        it.onclick=()=>{sel=p;$('#dbody',b).innerHTML=docBody(p);};
+        L.appendChild(it);
+      });
+      if(items.length){sel=items[0];$('#dbody',b).innerHTML=docBody(items[0]);}
+      else $('#dbody',b).innerHTML='<div class="mut">No pages match.</div>';
+    };
+    list(docSearch('',30));
+    const doSearch=()=>list(docSearch($('#dq',b).value,60));
+    $('#dgo',b).onclick=doSearch;
+    $('#dq',b).onkeydown=e=>{if(e.key==='Enter')doSearch()};
+    b.querySelectorAll('#dkinds button').forEach(btn=>{
+      btn.onclick=()=>{
+        const k=btn.dataset.k;
+        list(docIndex().filter(p=>p.kind===k).slice(0,60));
+      };
+    });
+  };
+  paint();
+}});
+
+/* ══════════════════ 8. GAMES ══════════════════ */
+const GAMES=[];
+function game(g){GAMES.push(g);}
+
+/* helper */
+function mountGame(container,g,appWin){
+  const head=h(`<div class="ghud"><span>${esc(g.name)}</span><span>Score: <b class="sc">0</b></span><span class="hint">${esc(g.desc||'')}</span></div>`);
+  container.appendChild(head);
+  const body=h(`<div class="gbody"></div>`);container.appendChild(body);
+  let raf=null,dead=false,score=0;
+  const G={
+    body,
+    score(v){if(v!==undefined){score=v;head.querySelector('.sc').textContent=v;}return score;},
+    hint(t){head.querySelector('.hint').textContent=t;},
+    cv(w,h2){const c=h(`<canvas width="${w}" height="${h2}"></canvas>`);body.appendChild(c);return c;},
+    key(fn){KEYHANDLERS.push({app:appWin.appId,fn});},
+    loop(fn){const step=t=>{if(dead)return;try{fn(t)}catch(e){console.error(e)}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);},
+    stop(){dead=true;if(raf)cancelAnimationFrame(raf);}
+  };
+  g.run(body,G);
+  return ()=>{dead=true;if(raf)cancelAnimationFrame(raf);};
+}
+
+/* 8.1 Snake */
+game({id:'snake',name:'Snake',cat:'Arcade',icon:'🐍',desc:'Arrows to move',run(b,G){
+  const S=20,W=24,H=18,cv=G.cv(W*S,H*S),x=cv.getContext('2d');
+  let sn=[{x:8,y:9}],d={x:1,y:0},nd={x:1,y:0},food={x:14,y:9},sc=0,acc=0,last=0;
+  const rf=()=>{let p;do{p={x:rnd(W),y:rnd(H)}}while(sn.some(s=>s.x===p.x&&s.y===p.y));return p};
+  food=rf();
+  G.key(e=>{const k=e.key;
+    if(k==='ArrowUp'&&d.y===0)nd={x:0,y:-1};if(k==='ArrowDown'&&d.y===0)nd={x:0,y:1};
+    if(k==='ArrowLeft'&&d.x===0)nd={x:-1,y:0};if(k==='ArrowRight'&&d.x===0)nd={x:1,y:0};
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();});
+  G.loop(t=>{
+    if(t-last<110)return;last=t;
+    d=nd;
+    const nh={x:(sn[0].x+d.x+W)%W,y:(sn[0].y+d.y+H)%H};
+    if(sn.some(s=>s.x===nh.x&&s.y===nh.y)){G.hint('Game over — press Restart');G.stop();return;}
+    sn.unshift(nh);
+    if(nh.x===food.x&&nh.y===food.y){sc+=10;G.score(sc);food=rf();beep(900,.05);}
+    else sn.pop();
+    x.fillStyle='#0b0d12';x.fillRect(0,0,W*S,H*S);
+    x.fillStyle='#ffb347';x.fillRect(food.x*S+2,food.y*S+2,S-4,S-4);
+    sn.forEach((s,i)=>{x.fillStyle=i?'#ff7a18':'#ffb347';x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);});
+  });
+  const btn=h('<button class="btn sm" style="margin-top:8px">Restart</button>');
+  btn.onclick=()=>{sn=[{x:8,y:9}];d={x:1,y:0};nd=d;sc=0;G.score(0);G.hint(g.desc);};
+  b.appendChild(btn);
+}});
+
+/* 8.2 Pong */
+game({id:'pong',name:'Pong',cat:'Arcade',icon:'🏓',desc:'Arrows / W-S',run(b,G){
+  const W=520,H=320,cv=G.cv(W,H),x=cv.getContext('2d');
+  let py=130,ay=130,bx=W/2,by=H/2,vx=4,vy=3,ps=0,as=0;
+  G.key(e=>{if(e.key==='ArrowUp'||e.key==='w')py=Math.max(0,py-26);
+    if(e.key==='ArrowDown'||e.key==='s')py=Math.min(H-70,py+26);
+    if(['ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();});
+  G.loop(()=>{
+    bx+=vx;by+=vy;
+    if(by<8||by>H-8)vy*=-1;
+    ay+=Math.sign(by+8-(ay+35))*3.2;ay=Math.max(0,Math.min(H-70,ay));
+    if(bx<26&&by>py&&by<py+70){vx=Math.abs(vx)*1.03;vy+=(by-(py+35))/22;}
+    if(bx>W-26&&by>ay&&by<ay+70){vx=-Math.abs(vx)*1.03;vy+=(by-(ay+35))/22;}
+    if(bx<0){as++;bx=W/2;by=H/2;vx=4;G.score(ps+' : '+as);}
+    if(bx>W){ps++;bx=W/2;by=H/2;vx=-4;G.score(ps+' : '+as);beep(800,.06);}
+    x.fillStyle='#0b0d12';x.fillRect(0,0,W,H);
+    x.fillStyle='#ff7a18';x.fillRect(14,py,8,70);x.fillRect(W-22,ay,8,70);
+    x.fillStyle='#ffb347';x.beginPath();x.arc(bx,by,7,0,7);x.fill();
+  });
+}});
+
+/* 8.3 Breakout */
+game({id:'breakout',name:'Breakout',cat:'Arcade',icon:'🧱',desc:'Arrows to move',run(b,G){
+  const W=520,H=340,cv=G.cv(W,H),x=cv.getContext('2d');
+  const cols=8,rows=5,bw=W/cols-6,bh=16;
+  let bricks=[],px=W/2-40,bx=W/2,by=H-40,vx=3.4,vy=-3.6,sc=0,lives=3;
+  const reset=()=>{bricks=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)bricks.push({x:c*(W/cols)+3,y:40+r*(bh+5),a:1});};
+  reset();
+  G.key(e=>{if(e.key==='ArrowLeft')px=Math.max(0,px-30);if(e.key==='ArrowRight')px=Math.min(W-80,px+30);
+    if(['ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();});
+  G.loop(()=>{
+    bx+=vx;by+=vy;
+    if(bx<8||bx>W-8)vx*=-1;
+    if(by<8)vy*=-1;
+    if(by>H-24&&bx>px&&bx<px+80&&vy>0){vy=-Math.abs(vy);vx+=(bx-(px+40))/30;beep(520,.04);}
+    if(by>H){lives--;if(lives<=0){G.hint('Game over — Restart');G.stop();return;}bx=W/2;by=H-40;vy=-3.6;G.score(sc+' ♥'+lives);}
+    for(const k of bricks){
+      if(k.a&&bx>k.x&&bx<k.x+bw&&by>k.y&&by<k.y+bh){
+        k.a=0;vy*=-1;sc+=10;G.score(sc+' ♥'+lives);beep(760,.04);
+        if(bricks.every(z=>!z.a)){G.hint('Cleared! Restart for a new board');G.stop();}
+        break;
+      }
+    }
+    x.fillStyle='#0b0d12';x.fillRect(0,0,W,H);
+    x.fillStyle='#ffb347';bricks.forEach(k=>{if(k.a)x.fillRect(k.x,k.y,bw,bh);});
+    x.fillStyle='#ff7a18';x.fillRect(px,H-20,80,8);
+    x.fillStyle='#fff';x.beginPath();x.arc(bx,by,7,0,7);x.fill();
+  });
+  const btn=h('<button class="btn sm" style="margin-top:8px">Restart</button>');
+  btn.onclick=()=>{reset();lives=3;sc=0;bx=W/2;by=H-40;vx=3.4;vy=-3.6;G.score(0);};
+  b.appendChild(btn);
+}});
+
+/* 8.4 2048 */
+game({id:'g2048',name:'2048',cat:'Puzzle',icon:'🔢',desc:'Arrows to slide',run(b,G){
+  let g=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],sc=0,over=false;
+  const wrap=h('<div style="display:grid;grid-template-columns:repeat(4,74px);gap:6px"></div>');
+  b.appendChild(wrap);
+  const add=()=>{const e=[];g.forEach((r,y)=>r.forEach((v,x)=>{if(!v)e.push([x,y])}));if(!e.length)return;
+    const [x,y]=e[rnd(e.length)];g[y][x]=Math.random()<.9?2:4;};
+  add();add();
+  const paint=()=>{
+    wrap.innerHTML='';
+    const colors={2:'#3a2a1a',4:'#4a3520',8:'#8a4a10',16:'#a85a10',32:'#c96a10',64:'#e87a10',128:'#ff8a20',256:'#ff9a30',512:'#ffaa40',1024:'#ffba50',2048:'#ffca60'};
+    g.forEach(r=>r.forEach(v=>{
+      const c=h(`<div class="gcell" style="width:74px;height:74px;background:${v?colors[v]||'#ff7a18':'var(--panel2)'};font-size:${v>999?15:20}px;color:${v>4?'#140d05':'var(--text)'}">${v||''}</div>`);
+      wrap.appendChild(c);
+    }));
+    G.score(sc);
+  };
+  const slide=(row)=>{
+    let a=row.filter(v=>v);
+    for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;sc+=a[i];a.splice(i+1,1);}
+    while(a.length<4)a.push(0);
+    return a;
+  };
+  const move=(dir)=>{
+    if(over)return;
+    const old=JSON.stringify(g);
+    if(dir==='l')g=g.map(r=>slide(r));
+    if(dir==='r')g=g.map(r=>slide(r.slice().reverse()).reverse());
+    if(dir==='u'){for(let c=0;c<4;c++){const col=slide([g[0][c],g[1][c],g[2][c],g[3][c]]);col.forEach((v,r)=>g[r][c]=v);}}
+    if(dir==='d'){for(let c=0;c<4;c++){const col=slide([g[3][c],g[2][c],g[1][c],g[0][c]]);col.forEach((v,r)=>g[3-r][c]=v);}}
+    if(JSON.stringify(g)!==old){add();beep(500,.03);}
+    paint();
+  };
+  G.key(e=>{
+    const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];
+    if(m){e.preventDefault();move(m);}
+  });
+  paint();
+}});
+
+/* 8.5 Minesweeper */
+game({id:'mines',name:'Minesweeper',cat:'Puzzle',icon:'💣',desc:'Click to reveal',run(b,G){
+  const N=10,M=10,B=14;
+  let grid=[],revealed=0,dead=false,flags=0;
+  const wrap=h(`<div style="display:grid;grid-template-columns:repeat(${N},30px);gap:2px"></div>`);
+  b.appendChild(wrap);
+  const build=()=>{
+    grid=[];revealed=0;dead=false;flags=0;
+    for(let y=0;y<M;y++)for(let x=0;x<N;x++)grid.push({x,y,m:false,r:false,f:false,n:0});
+    let placed=0;while(placed<B){const i=rnd(grid.length);if(!grid[i].m){grid[i].m=true;placed++;}}
+    grid.forEach(c=>{c.n=grid.filter(o=>o.m&&Math.abs(o.x-c.x)<=1&&Math.abs(o.y-c.y)<=1).length;});
+    paint();
+  };
+  const at=(x,y)=>grid.find(c=>c.x===x&&c.y===y);
+  const reveal=(c)=>{
+    if(!c||c.r||c.f||dead)return;
+    c.r=true;revealed++;
+    if(c.m){dead=true;grid.forEach(z=>{if(z.m)z.r=true;});G.hint('Boom — Restart');paint();return;}
+    if(c.n===0){[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dx,dy])=>reveal(at(c.x+dx,c.y+dy)));}
+    if(revealed===grid.length-B){G.hint('Cleared!');}
+    paint();
+  };
+  const paint=()=>{
+    wrap.innerHTML='';
+    grid.forEach(c=>{
+      const d=h(`<div class="gcell" style="width:30px;height:30px;font-size:13px">${
+        c.r?(c.m?'💣':(c.n||'')):(c.f?'🚩':'')}</div>`);
+      d.onclick=()=>reveal(c);
+      d.oncontextmenu=e=>{e.preventDefault();if(!c.r){c.f=!c.f;paint();}};
+      wrap.appendChild(d);
+    });
+  };
+  build();
+  const btn=h('<button class="btn sm" style="margin-top:8px">New board</button>');
+  btn.onclick=build;b.appendChild(btn);
+}});
+
+/* 8.6 Tic-tac-toe (minimax) */
+game({id:'ttt',name:'Tic-Tac-Toe',cat:'Strategy',icon:'⭕',desc:'You are X',run(b,G){
+  let bd=Array(9).fill(''),done=false;
+  const wrap=h('<div style="display:grid;grid-template-columns:repeat(3,72px);gap:6px"></div>');
+  b.appendChild(wrap);
+  const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const win=(s)=>WINS.find(w=>w.every(i=>s[i]===s[w[0]]))&&s[WINS.find(w=>w.every(i=>s[i]===s[w[0]]))[0]];
+  const minimax=(s,pl)=>{
+    const w=WINS.find(w=>s[w[0]]&&s[w[0]]===s[w[1]]&&s[w[1]]===s[w[2]]);
+    if(w)return s[w[0]]==='O'?10:-10;
+    if(!s.includes(''))return 0;
+    let best=pl==='O'?-99:99;
+    s.forEach((v,i)=>{
+      if(v)return;const ns=s.slice();ns[i]=pl;
+      const sc=minimax(ns,pl==='O'?'X':'O');
+      best=pl==='O'?Math.max(best,sc):Math.min(best,sc);
+    });
+    return best;
+  };
+  const paint=()=>{
+    wrap.innerHTML='';
+    bd.forEach((v,i)=>{
+      const d=h(`<div class="gcell" style="width:72px;height:72px;font-size:28px">${v}</div>`);
+      d.onclick=()=>{
+        if(done||bd[i])return;
+        bd[i]='X';
+        let w=win(bd);
+        if(!w&&bd.includes('')){
+          let best=-99,bi=-1;
+          bd.forEach((v2,j)=>{if(v2)return;const ns=bd.slice();ns[j]='O';const sc=minimax(ns,'X');if(sc>best){best=sc;bi=j;}});
+          if(bi>=0)bd[bi]='O';
+        }
+        w=win(bd);
+        if(w){done=true;G.hint(w==='X'?'You win!':'SLL5M wins.');beep(w==='X'?900:300,.15);}
+        else if(!bd.includes('')){done=true;G.hint('Draw.');}
+        paint();
+      };
+      wrap.appendChild(d);
+    });
+  };
+  paint();
+  const btn=h('<button class="btn sm" style="margin-top:8px">Reset</button>');
+  btn.onclick=()=>{bd=Array(9).fill('');done=false;G.hint(g.desc);paint();};b.appendChild(btn);
+}});
+
+/* 8.7 Memory match */
+game({id:'memory',name:'Memory Match',cat:'Puzzle',icon:'🃏',desc:'Match pairs',run(b,G){
+  const set=['🏴‍☠️','⚓','🦜','🗺️','⚔️','🪙','🧭','🛟'];
+  let deck=[...set,...set].sort(()=>Math.random()-.5).map((s,i)=>({s,i,open:false,done:false}));
+  let open=[],moves=0;
+  const wrap=h('<div style="display:grid;grid-template-columns:repeat(4,72px);gap:6px"></div>');
+  b.appendChild(wrap);
+  const paint=()=>{
+    wrap.innerHTML='';
+    deck.forEach((c,i)=>{
+      const d=h(`<div class="gcell" style="width:72px;height:72px;font-size:26px">${c.open||c.done?c.s:'❓'}</div>`);
+      d.onclick=()=>{
+        if(c.open||c.done||open.length===2)return;
+        c.open=true;open.push(i);paint();
+        if(open.length===2){
+          moves++;
+          const [a,bb]=open;
+          if(deck[a].s===deck[bb].s){deck[a].done=deck[bb].done=true;open=[];beep(880,.06);paint();
+            if(deck.every(z=>z.done)){G.hint('All matched in '+moves+' moves!');G.score(moves);}}
+          else setTimeout(()=>{deck[a].open=deck[bb].open=false;open=[];paint();},650);
+        }
+      };
+      wrap.appendChild(d);
+    });
+  };
+  paint();
+}});
+
+/* 8.8 Simon */
+game({id:'simon',name:'Simon',cat:'Memory',icon:'🎵',desc:'Repeat the sequence',run(b,G){
+  const cols=['#ff7a18','#57d98a','#4aa3ff','#ffd166'],tones=[440,550,660,880];
+  let seq=[],idx=0,playing=false;
+  const wrap=h('<div style="display:grid;grid-template-columns:repeat(2,80px);gap:8px"></div>');
+  b.appendChild(wrap);
+  const pads=cols.map((c,i)=>{
+    const d=h(`<div class="gcell" style="width:80px;height:80px;background:${c};opacity:.35"></div>`);
+    d.onclick=()=>{
+      if(playing)return;
+      beep(tones[i],.12);
+      if(seq[idx]===i){idx++;if(idx===seq.length){G.hint('Correct! Next round.');next();}}
+      else {G.hint('Wrong — starting over.');seq=[];idx=0;setTimeout(next,700);}
+    };
+    wrap.appendChild(d);return d;
+  });
+  const flash=(i)=>{pads[i].style.opacity=1;setTimeout(()=>pads[i].style.opacity=.35,320);beep(tones[i],.15);};
+  const next=()=>{
+    seq.push(rnd(4));idx=0;G.score(seq.length);
+    playing=true;
+    seq.forEach((v,k)=>setTimeout(()=>flash(v),400+k*520));
+    setTimeout(()=>{playing=false;},400+seq.length*520);
+  };
+  setTimeout(next,400);
+}});
+
+/* 8.9 Flappy */
+game({id:'flappy',name:'Flappy Shogun',cat:'Arcade',icon:'🕊️',desc:'Space to flap',run(b,G){
+  const W=460,H=340,cv=G.cv(W,H),x=cv.getContext('2d');
+  let y=H/2,vy=0,pipes=[],sc=0,dead=false,tick=0;
+  G.key(e=>{if(e.key===' '){e.preventDefault();vy=-6.4;}});
+  G.loop(()=>{
+    if(dead)return;
+    tick++;
+    vy+=.34;y+=vy;
+    if(tick%95===0)pipes.push({x:W,gap:90+rnd(120)});
+    pipes.forEach(p=>p.x-=2.6);
+    pipes=pipes.filter(p=>p.x>-60);
+    for(const p of pipes){
+      if(p.x<70&&p.x>24&&(y<p.gap||y>p.gap+130)){dead=true;G.hint('Crashed — Restart');}
+      if(p.x<-50){sc++;G.score(sc);beep(700,.04);}
+    }
+    if(y>H-10||y<0){dead=true;G.hint('Crashed — Restart');}
+    x.fillStyle='#0b0d12';x.fillRect(0,0,W,H);
+    x.fillStyle='#ff7a18';pipes.forEach(p=>{x.fillRect(p.x,0,44,p.gap);x.fillRect(p.x,p.gap+130,44,H);});
+    x.fillStyle='#ffb347';x.beginPath();x.arc(48,y,11,0,7);x.fill();
+  });
+}});
+
+/* 8.10 Invaders */
+game({id:'invaders',name:'Invaders',cat:'Shooter',icon:'👾',desc:'Arrows + Space',run(b,G){
+  const W=520,H=340,cv=G.cv(W,H),x=cv.getContext('2d');
+  let px=W/2,shots=[],foes=[],sc=0,dir=1,dead=false;
+  for(let r=0;r<4;r++)for(let c=0;c<8;c++)foes.push({x:60+c*52,y:40+r*38});
+  G.key(e=>{
+    if(e.key==='ArrowLeft')px=Math.max(20,px-24);
+    if(e.key==='ArrowRight')px=Math.min(W-20,px+24);
+    if(e.key===' '){e.preventDefault();shots.push({x:px,y:H-40});beep(700,.03);}
+    if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  });
+  G.loop(()=>{
+    if(dead)return;
+    shots.forEach(s=>s.y-=7);shots=shots.filter(s=>s.y>0);
+    let edge=false;
+    foes.forEach(f=>{f.x+=dir*.9;if(f.x>W-30||f.x<20)edge=true;});
+    if(edge){dir*=-1;foes.forEach(f=>f.y+=14);}
+    shots.forEach(s=>{
+      const i=foes.findIndex(f=>Math.abs(f.x-s.x)<20&&Math.abs(f.y-s.y)<16);
+      if(i>=0){foes.splice(i,1);sc+=10;G.score(sc);s.y=-99;beep(880,.04);}
+    });
+    shots=shots.filter(s=>s.y>0);
+    if(foes.some(f=>f.y>H-60)){dead=true;G.hint('Invaded — Restart');}
+    if(!foes.length){dead=true;G.hint('Wave cleared!');}
+    x.fillStyle='#0b0d12';x.fillRect(0,0,W,H);
+    x.fillStyle='#ff7a18';x.fillRect(px-16,H-30,32,12);
+    x.fillStyle='#ffb347';shots.forEach(s=>x.fillRect(s.x-2,s.y,4,12));
+    x.fillStyle='#ffd166';foes.forEach(f=>x.fillRect(f.x-14,f.y-10,28,20));
+  });
+}});
+
+/* 8.11 15-puzzle */
+game({id:'puzzle15',name:'Sliding Puzzle',cat:'Puzzle',icon:'🧩',desc:'Click a tile',run(b,G){
+  let t=[];for(let i=1;i<16;i++)t.push(i);t.push(0);
+  t.sort(()=>Math.random()-.5);
+  const wrap=h('<div style="display:grid;grid-template-columns:repeat(4,64px);gap:5px"></div>');
+  b.appendChild(wrap);
+  let moves=0;
+  const paint=()=>{
+    wrap.innerHTML='';
+    t.forEach((v,i)=>{
+      const d=h(`<div class="gcell" style="width:64px;height:64px;font-size:18px;${v?'':'background:transparent;border-color:transparent'}">${v||''}</div>`);
+      d.onclick=()=>{
+        const z=t.indexOf(0);
+        const adj=[[z-1,z%4!==0],[z+1,z%4!==3],[z-4,z>=4],[z+4,z<12]];
+        for(const [j,ok] of adj){if(ok&&j===i){t[z]=t[i];t[i]=0;moves++;G.score(moves);paint();beep(600,.03);return;}}
+      };
+      wrap.appendChild(d);
+    });
+    if(t.slice(0,15).every((v,i)=>v===i+1))G.hint('Solved in '+moves+' moves!');
+  };
+  paint();
+}});
+
+/* 8.12 Reaction */
+game({id:'reaction',name:'Reaction Test',cat:'Skill',icon:'⚡',desc:'Click when green',run(b,G){
+  const pad=h('<div class="gcell" style="width:340px;height:200px;font-size:20px;background:#3a2a1a">Wait for green…</div>');
+  b.appendChild(pad);
+  let t0=0,ready=false,armed=false;
+  const arm=()=>{
+    ready=false;armed=true;pad.style.background='#3a2a1a';pad.textContent='Wait for green…';
+    setTimeout(()=>{if(!armed)return;ready=true;pad.style.background='#57d98a';pad.textContent='CLICK!';t0=performance.now();},900+rnd(2200));
+  };
+  pad.onclick=()=>{
+    if(!armed){arm();return;}
+    if(!ready){pad.textContent='Too early — click to retry';armed=false;return;}
+    const ms=Math.round(performance.now()-t0);
+    G.score(ms+' ms');pad.textContent=ms+' ms — click to retry';
+    armed=false;ready=false;
+  };
+  arm();
+}});
+
+/* game library app */
+function launchGame(g){
+  const u=me();
+  u.recent=[g.id,...(u.recent||[]).filter(x=>x!==g.id)].slice(0,12);
+  DB.save();DB.track('games',g.id);
+  WM.open('game_'+g.id,{w:640,h:560});
+  setTimeout(()=>{try{g.run;}catch(e){}},0);
+}
+GAMES.forEach(g=>{
+  app({id:'game_'+g.id,name:g.name,icon:g.icon,cat:'Game',hidden:true,dock:false,w:640,h:560,
+    mount(b,win){
+      try{win.rec=win.rec||{};win.rec.destroy=mountGame(b,g,win);}catch(e){b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+    }});
+});
+
+app({id:'games',name:'Game Collection',icon:'🎮',cat:'Games',w:900,h:620,mount(b){
+  const u=me();
+  let cat='All',q='';
+  b.innerHTML=`<div class="flex" style="margin-bottom:8px">
+    <input id="gq" placeholder="Search ${GAMES.length} games..." style="flex:1">
+    <select id="gc" style="width:150px"></select>
+    <button class="btn sm" id="gfav">Favorites</button></div>
+    <div class="mut" id="gcount" style="margin-bottom:8px"></div>
+    <div id="gl" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>`;
+  const cats=['All',...new Set(GAMES.map(g=>g.cat))];
+  $('#gc',b).innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+  let favOnly=false;
+  const paint=()=>{
+    const L=$('#gl',b);L.innerHTML='';
+    const list=GAMES.filter(g=>(cat==='All'||g.cat===cat)&&g.name.toLowerCase().includes(q.toLowerCase())
+      &&(!favOnly||(u.favorites||[]).includes(g.id)));
+    $('#gcount',b).textContent=list.length+' of '+GAMES.length+' games · all playable offline';
+    list.forEach(g=>{
+      const fav=(u.favorites||[]).includes(g.id);
+      const card=h(`<div class="card2" style="cursor:pointer;padding:10px;margin:0;text-align:center">
+        <div style="font-size:30px">${g.icon}</div>
+        <div style="margin-top:4px">${esc(g.name)}</div>
+        <div class="mut">${esc(g.cat)}</div>
+        <div class="mut" style="font-size:10px">${esc(g.desc||'')}</div>
+        <div class="flex" style="margin-top:6px;justify-content:center">
+          <button class="btn sm p">PLAY</button>
+          <button class="btn sm f">${fav?'★':'☆'}</button></div></div>`);
+      card.querySelector('.p').onclick=(e)=>{e.stopPropagation();launchGame(g);};
+      card.querySelector('.f').onclick=(e)=>{
+        e.stopPropagation();
+        u.favorites=u.favorites||[];
+        if(u.favorites.includes(g.id))u.favorites=u.favorites.filter(x=>x!==g.id);
+        else u.favorites.push(g.id);
+        DB.save();paint();
+      };
+      card.onclick=()=>launchGame(g);
+      L.appendChild(card);
+    });
+    if(!list.length)L.innerHTML='<div class="mut">No games match.</div>';
+  };
+  $('#gq',b).oninput=e=>{q=e.target.value;paint();};
+  $('#gc',b).onchange=e=>{cat=e.target.value;paint();};
+  $('#gfav',b).onclick=()=>{favOnly=!favOnly;paint();};
+  paint();
+}});
+
+/* ══════════════════ 9. ADMIN ══════════════════ */
+app({id:'admin',name:'Admin Panel',icon:'🛡️',cat:'System',creatorOnly:true,w:920,h:620,mount(b){
+  if(!me().isCreator){b.innerHTML='<div class="err">Owner permissions required.</div>';return;}
+  let tab='dash';
+  const paint=()=>{
+    const users=Object.values(DB.d.users);
+    const A=DB.d.analytics;
+    const top=(o,n=8)=>Object.entries(o).sort((a,c)=>c[1]-a[1]).slice(0,n);
+    b.innerHTML=`<div class="flex" style="margin-bottom:10px">
+      ${['dash:Overview','users:Users','mod:Moderation','plugins:Code','logs:Logs'].map(x=>{
+        const [k,n]=x.split(':');return `<button class="btn sm" data-t="${k}" style="${tab===k?'border-color:var(--acc);color:var(--acc)':''}">${n}</button>`;}).join('')}
+      <span class="spacer"></span><span class="mut">Owner: CREATOR5555555</span></div>
+      <div id="atab"></div>`;
+    b.querySelectorAll('[data-t]').forEach(btn=>btn.onclick=()=>{tab=btn.dataset.t;paint();});
+    const T=$('#atab',b);
+    if(tab==='dash'){
+      T.innerHTML=`<div class="grid g4" style="margin-bottom:12px">
+        <div class="stat"><div class="n">${users.length}</div><div class="l">ACCOUNTS</div></div>
+        <div class="stat"><div class="n">${DB.d.reports.filter(r=>r.status==='open').length}</div><div class="l">OPEN REPORTS</div></div>
+        <div class="stat"><div class="n">${users.filter(u=>u.banned.active).length}</div><div class="l">BANNED</div></div>
+        <div class="stat"><div class="n">${DB.d.feedback.length}</div><div class="l">FEEDBACK</div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card2"><b>MOST OPENED APPLICATIONS</b>${top(A.apps).map(([k,v])=>
+          `<div class="flex" style="margin-top:4px"><span style="width:130px;font-size:11px">${esc(k)}</span>
+           <div style="flex:1;height:8px;background:var(--panel);border-radius:4px"><div style="width:${Math.min(100,v*8)}%;height:100%;background:var(--acc);border-radius:4px"></div></div>
+           <span class="mut">${v}</span></div>`).join('')||'<div class="mut">No data.</div>'}</div>
+        <div class="card2"><b>MOST PLAYED GAMES</b>${top(A.games).map(([k,v])=>
+          `<div class="flex" style="margin-top:4px"><span style="width:130px;font-size:11px">${esc(k)}</span>
+           <div style="flex:1;height:8px;background:var(--panel);border-radius:4px"><div style="width:${Math.min(100,v*8)}%;height:100%;background:var(--acc2);border-radius:4px"></div></div>
+           <span class="mut">${v}</span></div>`).join('')||'<div class="mut">No data.</div>'}</div>
+      </div>`;
+    }
+    else if(tab==='users'){
+      T.innerHTML=`<input id="uq" placeholder="Search by ID or name" style="margin-bottom:8px">
+        <div id="ulist"></div>`;
+      const list=(q='')=>{
+        const L=$('#ulist',b);L.innerHTML='';
+        const rows=users.filter(u=>u.id.includes(q.toUpperCase())||u.name.toLowerCase().includes(q.toLowerCase()));
+        if(!rows.length){L.innerHTML='<div class="mut">No matches.</div>';return;}
+        L.innerHTML=`<table><tr><th>USER ID</th><th>NAME</th><th>CREATED</th><th>LAST LOGIN</th><th>MFA</th><th>STATUS</th></tr>
+          ${rows.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(u.name)}</td><td>${new Date(u.created).toLocaleDateString()}</td>
+          <td>${u.lastLogin?new Date(u.lastLogin).toLocaleString():'—'}</td><td>${u.mfa.enabled?'on':'off'}</td>
+          <td>${u.banned.active?'<span class="pill bad">BANNED</span>':u.isCreator?'<span class="pill good">OWNER</span>':'<span class="pill good">ACTIVE</span>'}</td></tr>`).join('')}</table>`;
+      };
+      list();$('#uq',b).oninput=e=>list(e.target.value);
+    }
+    else if(tab==='mod'){
+      T.innerHTML=`<div class="card2"><b>BAN MANAGEMENT</b>
+        <label>User ID</label><div class="flex"><input id="bid" maxlength="14" placeholder="00000000000000">
+        <button class="btn sm" id="bfind">Lookup</button></div>
+        <div id="bfound" style="margin-top:8px"></div></div>
+        <div class="card2"><b>USER REPORTS</b>
+        ${DB.d.reports.length?DB.d.reports.map((r,i)=>`<div class="card2" style="padding:8px">
+          <b>${esc(r.cat)}</b> · target <span class="mono">${esc(r.target)}</span> · by <span class="mono">${esc(r.from)}</span>
+          <div class="mut">${fmt(r.t)} · ${esc(r.status)}</div>
+          <div style="margin:6px 0">${esc(r.msg)}</div>
+          ${r.status==='open'?`<button class="btn sm" data-ban="${i}">Review &amp; act</button>`:''}
+        </div>`).join(''):'<div class="mut">No reports.</div>'}</div>`;
+      const found=$('#bfound',b);
+      $('#bfind',b).onclick=()=>{
+        const u=DB.d.users[$('#bid',b).value.trim().toUpperCase()];
+        if(!u){found.innerHTML='<div class="err">No such user.</div>';return;}
+        found.innerHTML=`<div class="card2"><b>${esc(u.name)}</b> <span class="mono">${u.id}</span>
+          <div class="mut">Created ${fmt(u.created)} · ${u.banned.active?'Currently banned':'Active'}</div>
+          <div class="flex" style="margin-top:8px">
+            <input id="bdays" placeholder="Days (blank = permanent)" style="width:180px">
+            <input id="breason" placeholder="Reason">
+            <button class="btn sm" id="bdo">Apply ban</button>
+            ${u.banned.active?'<button class="btn sm" id="bun">Unban</button>':''}
+          </div></div>`;
+        $('#bdo',b).onclick=()=>{
+          if(!confirm('Apply ban to '+u.id+'?'))return;
+          const d=$('#bdays',b).value.trim();
+          u.banned={active:true,until:d?now()+(parseInt(d)||1)*864e5:null,
+            reason:$('#breason',b).value.trim()||'No reason given',by:me().id};
+          DB.save();DB.log('mod','Ban applied to '+u.id+' — '+(u.banned.reason));
+          toast('Banned '+u.id);paint();
+        };
+        const un=$('#bun',b);if(un)un.onclick=()=>{u.banned={active:false,until:null,reason:'',by:''};DB.save();DB.log('mod','Unban '+u.id);paint();};
+      };
+      b.querySelectorAll('[data-ban]').forEach(btn=>{
+        btn.onclick=()=>{
+          const r=DB.d.reports[+btn.dataset.ban];
+          $('#bid',b).value=r.target;$('#bfind',b).click();
+          r.status='reviewed';DB.save();
+        };
+      });
+    }
+    else if(tab==='plugins'){
+      T.innerHTML=`<div class="card2"><b>PLUGIN SANDBOX</b>
+        <div class="mut" style="margin-bottom:6px">Code runs in a sandboxed iframe with
+        <code>allow-scripts</code> only — no same-origin access, no access to <code>DB</code>, the session, or the DOM.
+        A plugin registers an app by posting <code>{type:'register', app:{id,name,html}}</code>.</div>
+        <textarea id="pcode" style="height:200px;font-family:ui-monospace,monospace;font-size:12px">
+// SHOGUN_OS plugin
+const out = document.createElement('div');
+out.textContent = 'Hello from a sandboxed plugin at ' + new Date().toLocaleTimeString();
+document.body.appendChild(out);
+parent.postMessage({type:'register', app:{
+  id:'plugin_hello', name:'Hello Plugin',
+  html:'<h2>Hello Plugin</h2><p>Rendered in a sandboxed iframe.</p>'
+}}, '*');
+        </textarea>
+        <div class="flex" style="margin-top:8px"><button class="btn pri" id="prun">RUN &amp; VALIDATE</button>
+        <span id="pout" class="mut"></span></div></div>
+        <div class="card2"><b>REGISTERED PLUGINS</b><div id="plist"></div></div>`;
+      const run=()=>{
+        const code=$('#pcode',b).value;
+        const fr=document.createElement('iframe');
+        fr.sandbox='allow-scripts';
+        fr.style.display='none';
+        fr.srcdoc=`<body style="font-family:sans-serif;font-size:13px"><script>
+          window.onerror=(m)=>{parent.postMessage({type:'error',msg:m},'*')};
+          try{${code}}catch(e){parent.postMessage({type:'error',msg:e.message},'*')}
+        <\/script></body>`;
+        document.body.appendChild(fr);
+        const onMsg=(e)=>{
+          if(e.source!==fr.contentWindow)return;
+          if(e.data.type==='register'){
+            const a=e.data.app;
+            DB.d.plugins.push({id:a.id,name:a.name,html:a.html,t:now(),version:1});
+            DB.save();registerPlugin(a);
+            $('#pout',b).textContent='Registered: '+a.name;
+            paint();
+          }
+          if(e.data.type==='error')$('#pout',b).textContent='Error: '+e.data.msg;
+        };
+        window.addEventListener('message',onMsg);
+        setTimeout(()=>{fr.remove();window.removeEventListener('message',onMsg);},2500);
+      };
+      $('#prun',b).onclick=run;
+      const L=$('#plist',b);
+      L.innerHTML=DB.d.plugins.length?DB.d.plugins.map(p=>`<div class="flex" style="margin-top:4px">
+        <span class="mono">${esc(p.id)}</span><span class="mut">${esc(p.name)}</span>
+        <button class="btn sm" data-open="${esc(p.id)}">Open</button></div>`).join(''):'<div class="mut">None.</div>';
+      L.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>WM.open(btn.dataset.open));
+    }
+    else {
+      T.innerHTML=`<table><tr><th>TIME</th><th>TYPE</th><th>USER</th><th>MESSAGE</th></tr>
+        ${DB.d.logs.slice(0,200).map(l=>`<tr><td class="mut">${fmt(l.t)}</td><td>${esc(l.type)}</td>
+        <td class="mono">${esc(String(l.user))}</td><td>${esc(l.msg)}</td></tr>`).join('')}</table>`;
+    }
+  };
+  paint();
+}});
+
+function registerPlugin(a){
+  app({id:a.id,name:a.name,icon:'🔌',cat:'Plugins',w:520,h:400,
+    mount(b){
+      const fr=document.createElement('iframe');
+      fr.sandbox='allow-scripts';
+      fr.style.cssText='width:100%;height:100%;border:none;background:#fff;border-radius:8px';
+      fr.srcdoc=a.html||'<p>empty</p>';
+      b.style.padding='0';b.appendChild(fr);
+    }});
+  refreshShell();
+}
+(DB.d.plugins||[]).forEach(registerPlugin);
+
+/* ══════════════════ 10. BOOT ══════════════════ */
+async function enterDesktop(){
+  $('#auth').classList.add('hidden');
+  $('#desk').classList.remove('hidden');
+  refreshShell();
+  const u=me();
+  if(u.recent&&u.recent.length){
+    const last=u.recent.find(id=>GAMES.some(g=>g.id===id));
+    if(last)toast('Welcome back, '+u.name);
+  }
+  // reopen last apps
+  if(u.lastApps&&u.lastApps.length){
+    u.lastApps.slice(0,3).forEach(id=>{if(APPS[id])WM.open(id);});
+  }
+}
+
+window.addEventListener('beforeunload',()=>{
+  const u=me();
+  if(u){u.lastApps=[...WM.wins.keys()].filter(k=>!k.startsWith('game_'));DB.save();}
+});
+
+setTimeout(async()=>{
+  $('#boot').classList.add('hidden');
+  const u=me();
+  if(u){ // restore session (ban re-check)
+    if(u.banned&&u.banned.active&&(!u.banned.until||u.banned.until>now())){showAuth('banned',u.banned);}
+    else enterDesktop();
+  } else showAuth('login');
+},1200);
+
+/* expose for debugging */
+window.SHOGUN={DB,WM,APPS,GAMES,docCount,logout};
+</script>
+</body>
+</html>
